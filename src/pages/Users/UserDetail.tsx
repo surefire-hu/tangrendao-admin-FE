@@ -170,6 +170,15 @@ export function UserDetailPage() {
     }
   }, [id])
 
+  function contentPath(item: AdminUserContentItem): string {
+    switch (item.type) {
+      case 'forum_post':
+      case 'forum_video': return `/forum/posts/${item.id}`
+      case 'news':        return `/news/${item.id}/edit`
+      default:            return `/publications/${item.type}/${item.id}`
+    }
+  }
+
   async function toggleHidden(item: AdminUserContentItem) {
     try {
       await adminApi.setContentHidden(item.type, item.id, item.visible)
@@ -522,8 +531,11 @@ export function UserDetailPage() {
                                     background: token.colorFillTertiary,
                                   }} />
                                 )}
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                  <div style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                <div
+                                  style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}
+                                  onClick={() => navigate(contentPath(item))}
+                                >
+                                  <div style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: token.colorPrimary }}>
                                     {item.title || '(无标题)'}
                                   </div>
                                   <Space size={6} style={{ marginTop: 4 }}>

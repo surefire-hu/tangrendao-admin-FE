@@ -18,12 +18,14 @@ import {
   WifiOutlined,
   FieldTimeOutlined,
   QuestionCircleOutlined,
+  TeamOutlined,
 } from '@ant-design/icons'
 import { formatDuration } from '../utils/duration'
 import { adminApi } from '../api/admin'
 import { RevenueChart } from '../components/charts/RevenueChart'
+import { DailyChart } from '../components/charts/DailyChart'
 import { RevenueTransactionsModal } from '../components/RevenueTransactionsModal'
-import type { DashboardStats, RevenueStats, DashboardPeriod } from '../types'
+import type { DashboardStats, RevenueStats, DashboardPeriod, DailyVisitorsPoint } from '../types'
 
 const { Title, Text } = Typography
 
@@ -93,6 +95,7 @@ export function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const [transactionsOpen, setTransactionsOpen] = useState(false)
   const [online, setOnline] = useState<{ count: number; registered_count: number; guest_count: number } | null>(null)
+  const [visitors, setVisitors] = useState<{ today: DailyVisitorsPoint; series: DailyVisitorsPoint[] } | null>(null)
   const { token } = theme.useToken()
 
   useEffect(() => {
@@ -116,8 +119,14 @@ export function DashboardPage() {
         .then((res) => { if (!cancelled) setOnline(res.data) })
         .catch(() => {})
     }
+    const fetchVisitors = () => {
+      adminApi.getDailyVisitors(30)
+        .then((res) => { if (!cancelled) setVisitors(res.data) })
+        .catch(() => {})
+    }
     fetchOnline()
-    const timer = setInterval(fetchOnline, 30_000)
+    fetchVisitors()
+    const timer = setInterval(() => { fetchOnline(); fetchVisitors() }, 30_000)
     return () => { cancelled = true; clearInterval(timer) }
   }, [])
 
@@ -192,6 +201,34 @@ export function DashboardPage() {
           />
         </Col>
       </Row>
+
+      {/* ── 每日访问用户（近30天，不随时间范围变化）─────────────────── */}
+      <Card size="small" style={{ marginBottom: 24 }} styles={{ body: { padding: '16px 20px' } }}>
+        <Row gutter={[24, 16]} align="middle">
+          <Col xs={24} md={6}>
+            <Statistic
+              title={
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  今天访问用户{' '}
+                  <Tooltip title="今天打开过 App / 网页的人数（每人每天只算一次，含游客，不含机器人和爬虫）。">
+                    <QuestionCircleOutlined style={{ cursor: 'help' }} />
+                  </Tooltip>
+                </Text>
+              }
+              value={visitors?.today.count ?? 0}
+              prefix={<TeamOutlined />}
+              valueStyle={{ color: token.colorPrimary, fontSize: 24, fontWeight: 600 }}
+            />
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              注册 {visitors?.today.registered ?? 0} · 游客 {visitors?.today.guest ?? 0}
+            </Text>
+          </Col>
+          <Col xs={24} md={18}>
+            <Text type="secondary" style={{ fontSize: 11 }}>近30天每日访问用户</Text>
+            <DailyChart data={visitors?.series ?? []} label="访问用户" height={180} />
+          </Col>
+        </Row>
+      </Card>
 
       <Divider style={{ margin: '4px 0 20px' }} />
 

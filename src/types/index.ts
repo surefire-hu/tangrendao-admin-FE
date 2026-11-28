@@ -117,6 +117,11 @@ export interface DailyDataPoint {
   count: number
 }
 
+export interface DailyVisitorsPoint extends DailyDataPoint {
+  registered: number
+  guest: number
+}
+
 export interface MonthlyDataPoint {
   month: string
   count: number
@@ -609,6 +614,8 @@ export interface ForumPost {
   is_active: boolean
   author_email: string | null
   author_username: string | null
+  author_id: string | null
+  author_is_bot: boolean
   created_at: string
 }
 

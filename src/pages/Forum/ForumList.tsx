@@ -45,6 +45,7 @@ export function ForumListPage({ kind }: Props) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<string | undefined>()
   const [category, setCategory] = useState<string | undefined>()
+  const [author, setAuthor] = useState<'bot' | 'real' | undefined>()
   const [page, setPage] = useState(1)
   const PAGE_SIZE = 20
 
@@ -69,13 +70,14 @@ export function ForumListPage({ kind }: Props) {
         search: search || undefined,
         status: status || undefined,
         category: category || undefined,
+        author,
       })
       setItems(res.data.results)
       setTotal(res.data.count)
     } finally {
       setLoading(false)
     }
-  }, [kind, page, search, status, category])
+  }, [kind, page, search, status, category, author])
 
   useEffect(() => { fetchItems() }, [fetchItems])
   useEffect(() => { setPage(1); setPendingStatus({}) }, [kind])
@@ -176,8 +178,21 @@ export function ForumListPage({ kind }: Props) {
           </Text>
           <div style={{ marginTop: 2 }}>
             <Text type="secondary" style={{ fontSize: 11 }}>
-              {categoryLabels[item.category] ?? item.category} · {item.author_username || item.author_email || '—'}
+              {categoryLabels[item.category] ?? item.category} ·{' '}
             </Text>
+            {item.author_id ? (
+              <Text
+                style={{ fontSize: 11, cursor: 'pointer', color: token.colorTextSecondary }}
+                onClick={() => navigate(`/users/${item.author_id}`)}
+              >
+                {item.author_username || item.author_email || '—'}
+              </Text>
+            ) : (
+              <Text type="secondary" style={{ fontSize: 11 }}>—</Text>
+            )}
+            {item.author_is_bot && (
+              <Tag color="purple" style={{ marginLeft: 6, fontSize: 10, lineHeight: '16px' }}>机器人</Tag>
+            )}
           </div>
         </div>
       ),
@@ -302,6 +317,17 @@ export function ForumListPage({ kind }: Props) {
             value={category}
             onChange={(v) => { setCategory(v); setPage(1) }}
             options={Object.entries(categoryLabels).map(([v, l]) => ({ value: v, label: l }))}
+          />
+          <Select
+            placeholder="发布者"
+            allowClear
+            style={{ width: 140 }}
+            value={author}
+            onChange={(v) => { setAuthor(v); setPage(1) }}
+            options={[
+              { value: 'real', label: '真实用户' },
+              { value: 'bot',  label: '机器人' },
+            ]}
           />
         </Space>
 

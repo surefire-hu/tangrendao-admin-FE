@@ -1,6 +1,7 @@
 import { apiClient } from './client'
 import type {
   DashboardStats,
+  DailyVisitorsPoint,
   DashboardPeriod,
   RevenueStats,
   RevenueTransaction,
@@ -102,6 +103,10 @@ export const adminApi = {
     apiClient.get<RevenueStats>('/admin/revenue/stats/', { params: { period } }),
   // Approximate — see the backend view's own docstring for how registered
   // vs guest presence is each tracked without any client-fe changes.
+  // Distinct people who opened the app per day, bots/crawlers excluded.
+  getDailyVisitors: (days = 30) =>
+    apiClient.get<{ today: DailyVisitorsPoint; series: DailyVisitorsPoint[] }>(
+      '/admin/analytics/daily-visitors/', { params: { days } }),
   getOnlineUsersCount: () =>
     apiClient.get<{
       count: number
@@ -388,6 +393,7 @@ export const adminApi = {
     country?: string
     category?: string
     search?: string
+    author?: 'bot' | 'real'
   }) => apiClient.get<{ count: number; results: ForumPost[] }>('/admin/forum/posts/', { params }),
 
   getForumPostStats: (id: string) =>
