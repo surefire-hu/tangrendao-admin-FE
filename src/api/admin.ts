@@ -329,6 +329,12 @@ export const adminApi = {
     apiClient.get<PublicationStats>(`/admin/publications/${type}/${id}/stats/`),
 
   // ── Publication moderation ────────────────────────────────────────────────
+  // Who posted each row (and whether it's a bot) — the public list endpoints
+  // the publication pages read from don't expose that.
+  getContentAuthors: (type: PublicationType, ids: string[]) =>
+    apiClient.get<Record<string, { author_id: string | null; author_name: string | null; is_bot: boolean }>>(
+      '/admin/content/authors/', { params: { type, ids: ids.join(',') } }),
+
   approvePublication: (type: PublicationType, id: string) =>
     apiClient.post(`/admin/publications/${type}/${id}/approve/`),
 

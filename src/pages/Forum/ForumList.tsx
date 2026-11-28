@@ -123,6 +123,22 @@ export function ForumListPage({ kind }: Props) {
     else if (target === 'pending') handleSetPending(item.id)
   }
 
+  const [approvingAll, setApprovingAll] = useState(false)
+  const pendingOnPage = items.filter((i) => i.status === 'pending' && i.is_active !== false)
+
+  const handleApproveAll = async () => {
+    setApprovingAll(true)
+    let ok = 0
+    for (const item of pendingOnPage) {
+      try { await adminApi.approveForumPost(item.id); ok++ } catch { /* counted below */ }
+    }
+    setApprovingAll(false)
+    setPendingStatus({})
+    if (ok === pendingOnPage.length) message.success(`已通过 ${ok} 条`)
+    else message.warning(`已通过 ${ok} 条，${pendingOnPage.length - ok} 条失败`)
+    fetchItems()
+  }
+
   const handleDelete = async (id: string) => {
     try {
       await adminApi.deleteForumPost(id)
@@ -329,6 +345,20 @@ export function ForumListPage({ kind }: Props) {
               { value: 'bot',  label: '机器人' },
             ]}
           />
+          <Popconfirm
+            title={`通过本页 ${pendingOnPage.length} 条待审核内容？`}
+            onConfirm={handleApproveAll}
+            okText="全部通过" cancelText="取消"
+            disabled={pendingOnPage.length === 0}
+          >
+            <Button
+              icon={<CheckOutlined />}
+              loading={approvingAll}
+              disabled={pendingOnPage.length === 0}
+            >
+              通过本页 ({pendingOnPage.length})
+            </Button>
+          </Popconfirm>
         </Space>
 
         <Table

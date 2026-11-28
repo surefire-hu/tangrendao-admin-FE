@@ -87,6 +87,9 @@ export function PublicationListPage({ type }: Props) {
     })
   }
 
+  const [authors, setAuthors] = useState<Record<string, { author_id: string | null; author_name: string | null; is_bot: boolean }>>({})
+  const [approvingAll, setApprovingAll] = useState(false)
+
   const fetchItems = useCallback(async () => {
     setLoading(true)
     try {
@@ -110,6 +113,14 @@ export function PublicationListPage({ type }: Props) {
 
       setItems(data.results)
       setTotal(data.count)
+      const ids = data.results.map((r) => String(r.id))
+      if (ids.length) {
+        adminApi.getContentAuthors(activeTab, ids)
+          .then((res) => setAuthors(res.data))
+          .catch(() => setAuthors({}))
+      } else {
+        setAuthors({})
+      }
     } finally {
       setLoading(false)
     }
@@ -158,6 +169,21 @@ export function PublicationListPage({ type }: Props) {
     if (target === 'approved') handleApprove(item.id)
     else if (target === 'rejected') setRejectId(item.id)
     else if (target === 'pending') handleSetPending(item.id)
+  }
+
+  const pendingOnPage = items.filter((i) => (i as { status: string }).status === 'pending')
+
+  const handleApproveAll = async () => {
+    setApprovingAll(true)
+    let ok = 0
+    for (const item of pendingOnPage) {
+      try { await adminApi.approvePublication(activeTab, item.id); ok++ } catch { /* counted below */ }
+    }
+    setApprovingAll(false)
+    setPendingStatus({})
+    if (ok === pendingOnPage.length) message.success(`已通过 ${ok} 条`)
+    else message.warning(`已通过 ${ok} 条，${pendingOnPage.length - ok} 条失败`)
+    fetchItems()
   }
 
   const handleDelete = async (id: string) => {
@@ -216,15 +242,37 @@ export function PublicationListPage({ type }: Props) {
     {
       title: '标题',
       key: 'title',
-      render: (_, item) => (
-        <Text
-          strong
-          style={{ cursor: 'pointer', color: token.colorPrimary }}
-          onClick={() => navigate(`/publications/${activeTab}/${item.id}`)}
-        >
-          {getTitle(item)}
-        </Text>
-      ),
+      render: (_, item) => {
+        const a = authors[String(item.id)]
+        return (
+          <div>
+            <Text
+              strong
+              style={{ cursor: 'pointer', color: token.colorPrimary }}
+              onClick={() => navigate(`/publications/${activeTab}/${item.id}`)}
+            >
+              {getTitle(item)}
+            </Text>
+            {a && (
+              <div style={{ marginTop: 2 }}>
+                {a.author_id ? (
+                  <Text
+                    style={{ fontSize: 11, cursor: 'pointer', color: token.colorTextSecondary }}
+                    onClick={() => navigate(`/users/${a.author_id}`)}
+                  >
+                    {a.author_name || '—'}
+                  </Text>
+                ) : (
+                  <Text type="secondary" style={{ fontSize: 11 }}>—</Text>
+                )}
+                {a.is_bot && (
+                  <Tag color="purple" style={{ marginLeft: 6, fontSize: 10, lineHeight: '16px' }}>机器人</Tag>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      },
     },
     {
       title: '状态',
@@ -369,6 +417,20 @@ export function PublicationListPage({ type }: Props) {
             { value: 'deleted', label: '已删除' },
           ]}
         />
+        <Popconfirm
+          title={`通过本页 ${pendingOnPage.length} 条待审核内容？`}
+          onConfirm={handleApproveAll}
+          okText="全部通过" cancelText="取消"
+          disabled={pendingOnPage.length === 0}
+        >
+          <Button
+            icon={<CheckOutlined />}
+            loading={approvingAll}
+            disabled={pendingOnPage.length === 0}
+          >
+            通过本页 ({pendingOnPage.length})
+          </Button>
+        </Popconfirm>
       </Space>
 
       <Table
