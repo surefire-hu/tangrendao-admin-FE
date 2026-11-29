@@ -274,7 +274,7 @@ export type AdPosition =
   | 'any' | 'services' | 'job_detail' | 'restaurant_detail'
   | 'exchange' | 'permesso' | 'forum' | 'forum_detail'
   | 'passport' | 'local_service_detail' | 'housing_detail' | 'market_detail'
-  | 'huangli' | 'fiscal_code' | 'vehicle_check'
+  | 'huangli' | 'fiscal_code' | 'vehicle_check' | 'deals'
 
 export type AdCardPosition =
   | 'any' | 'forum' | 'listing' | 'housing'
