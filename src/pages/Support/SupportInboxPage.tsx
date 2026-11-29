@@ -3,7 +3,7 @@ import {
   Layout, List, Avatar, Typography, Badge, Button, Input, Empty,
   Popconfirm, Tabs, Tag, Space, Tooltip, message,
 } from 'antd'
-import { UserOutlined, LockOutlined, SendOutlined, ReloadOutlined, TeamOutlined, FilePdfOutlined } from '@ant-design/icons'
+import { UserOutlined, LockOutlined, SendOutlined, ReloadOutlined, TeamOutlined, FilePdfOutlined, FileOutlined, PaperClipOutlined } from '@ant-design/icons'
 import {
   supportApi,
   type SupportConversation,
@@ -47,6 +47,7 @@ export function SupportInboxPage() {
 
   const socketRef = useRef<WebSocket | null>(null)
   const listEndRef = useRef<HTMLDivElement | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const selected = useMemo(
@@ -164,6 +165,25 @@ export function SupportInboxPage() {
       message.error(detail ?? '发送失败')
     } finally {
       setSending(false)
+    }
+  }
+
+  // 📎 — a photo, PDF or Office document, sent at once (with the draft as its caption).
+  async function sendFile(file: File) {
+    if (!selectedId || sending) return
+    if (file.size > 20 * 1024 * 1024) { message.error('文件过大（上限 20 MB）'); return }
+    setSending(true)
+    try {
+      const msg = await supportApi.sendMessage(selectedId, draft.trim(), file)
+      setMessages(prev => prev.some(x => x.id === msg.id) ? prev : [...prev, msg])
+      setDraft('')
+    } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const detail = (err as any)?.response?.data?.detail
+      message.error(detail ?? '发送失败')
+    } finally {
+      setSending(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
@@ -357,7 +377,7 @@ export function SupportInboxPage() {
                           />
                         </a>
                       )}
-                      {msg.attachment_url && msg.attachment_kind === 'pdf' && (
+                      {msg.attachment_url && (msg.attachment_kind === 'pdf' || msg.attachment_kind === 'file') && (
                         <a
                           href={msg.attachment_url}
                           target="_blank"
@@ -374,8 +394,8 @@ export function SupportInboxPage() {
                             textDecoration: 'none',
                           }}
                         >
-                          <FilePdfOutlined />
-                          <span>{msg.attachment_name || 'PDF'}</span>
+                          {msg.attachment_kind === 'pdf' ? <FilePdfOutlined /> : <FileOutlined />}
+                          <span>{msg.attachment_name || (msg.attachment_kind === 'pdf' ? 'PDF' : '文件')}</span>
                         </a>
                       )}
                       {msg.content}
@@ -406,6 +426,19 @@ export function SupportInboxPage() {
               </div>
             ) : (
               <div style={{ padding: 12, borderTop: '1px solid #f0f0f0', display: 'flex', gap: 8 }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  hidden
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt"
+                  onChange={e => { const f = e.target.files?.[0]; if (f) sendFile(f) }}
+                />
+                <Button
+                  icon={<PaperClipOutlined />}
+                  title="发送图片或文件（PDF、Word、Excel…）"
+                  disabled={sending}
+                  onClick={() => fileInputRef.current?.click()}
+                />
                 <TextArea
                   value={draft}
                   onChange={e => setDraft(e.target.value)}

@@ -11,7 +11,7 @@ export interface SupportMessage {
   metadata?: Record<string, unknown>
   created_at: string
   attachment_url?: string | null
-  attachment_kind?: '' | 'image' | 'pdf'
+  attachment_kind?: '' | 'image' | 'pdf' | 'file'
   attachment_name?: string
   attachment_size?: number | null
 }
@@ -95,11 +95,16 @@ export const supportApi = {
     return { conversation, messages }
   },
 
-  async sendMessage(conversationId: string, content: string) {
-    const res = await apiClient.post<SupportMessage>(
-      `/chat/support/admin/conversations/${conversationId}/send/`,
-      { content },
-    )
+  async sendMessage(conversationId: string, content: string, file?: File) {
+    const url = `/chat/support/admin/conversations/${conversationId}/send/`
+    if (file) {
+      const form = new FormData()
+      form.append('content', content)
+      form.append('attachment', file)
+      const res = await apiClient.post<SupportMessage>(url, form, { headers: { 'Content-Type': 'multipart/form-data' } })
+      return res.data
+    }
+    const res = await apiClient.post<SupportMessage>(url, { content })
     return res.data
   },
 
