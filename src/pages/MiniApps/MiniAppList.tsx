@@ -6,10 +6,11 @@
 import { useEffect, useState } from 'react'
 import {
   Table, Button, Space, Switch, Popconfirm, Typography, message, Tooltip, Tag,
-  Modal, Form, Input, Radio, Upload, Alert,
+  Modal, Form, Input, Radio, Upload, Alert, Select,
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, UploadOutlined, LinkOutlined, HolderOutlined, OrderedListOutlined } from '@ant-design/icons'
 import { adminApi } from '../../api/admin'
+import { geographyApi, type AdminCountry } from '../../api/geography'
 import { SortableList } from '../../components/SortableList'
 import type { MiniApp, MiniAppInput } from '../../types'
 
@@ -28,6 +29,11 @@ export function MiniAppListPage() {
   const source = Form.useWatch('source', form)
   const [sorting, setSorting] = useState(false)
   const [reordering, setReordering] = useState(false)
+  const [countryList, setCountryList] = useState<AdminCountry[]>([])
+
+  useEffect(() => {
+    geographyApi.list().then(r => setCountryList(r.data)).catch(() => {})
+  }, [])
   const isBuiltin = target?.mode === 'edit' && target.data.kind === 'builtin'
 
   async function reorder(ids: number[]) {
@@ -90,7 +96,7 @@ export function MiniAppListPage() {
   }
 
   function openEdit(a: MiniApp) {
-    form.setFieldsValue({ ...a, countries: a.countries.join(', ') })
+    form.setFieldsValue({ ...a, countries: a.countries })
     setIconFile(null)
     setBundleFile(null)
     setTarget({ mode: 'edit', data: a })
@@ -100,7 +106,7 @@ export function MiniAppListPage() {
     const values = await form.validateFields()
     const payload: MiniAppInput = {
       ...values,
-      countries: (values.countries || '').toString(),
+      countries: ((values.countries as string[] | undefined) || []).join(','),
       icon: iconFile ?? undefined,
       bundle: values.source === 'bundle' ? bundleFile ?? undefined : undefined,
     }
@@ -272,7 +278,25 @@ export function MiniAppListPage() {
             {!isBuiltin && <Form.Item name="requires_login" label="需要登录" valuePropName="checked"><Switch /></Form.Item>}
             <Form.Item name="is_active" label="上线" valuePropName="checked"><Switch /></Form.Item>
             <Form.Item name="staff_only" label="内测（只有员工可见）" valuePropName="checked"><Switch /></Form.Item>
-            <Form.Item name="countries" label="只在这些国家显示"><Input placeholder="留空 = 全部；如 IT, ES" style={{ width: 180 }} /></Form.Item>
+            <Form.Item name="countries" label="只在这些国家显示">
+              <Select
+                mode="multiple"
+                allowClear
+                placeholder="留空 = 全部国家"
+                style={{ minWidth: 260 }}
+                optionFilterProp="label"
+                options={[
+                  ...countryList.map(c => ({
+                    value: c.code,
+                    label: `${c.flag_emoji} ${c.name_zh || c.name} (${c.code})`,
+                  })),
+                  // keep codes already saved on the app even if not in the country table
+                  ...((form.getFieldValue('countries') as string[] | undefined) || [])
+                    .filter(code => !countryList.some(c => c.code === code))
+                    .map(code => ({ value: code, label: code })),
+                ]}
+              />
+            </Form.Item>
           </Space>
         </Form>
       </Modal>
