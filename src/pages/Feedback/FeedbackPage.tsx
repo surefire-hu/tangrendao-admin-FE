@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Table, Tag, Select, Button, Modal, Image, Typography, Space, Badge,
+  Table, Tag, Select, Button, Modal, Image, Typography, Space, Badge, Input, message,
 } from 'antd'
-import { CheckCircleOutlined, EyeOutlined } from '@ant-design/icons'
+import { CheckCircleOutlined, EyeOutlined, SendOutlined } from '@ant-design/icons'
 import { apiClient } from '../../api/client'
 
 const { Text, Paragraph } = Typography
@@ -15,6 +15,8 @@ interface Feedback {
   status: 'new' | 'read' | 'resolved'
   platform: string
   created_at: string
+  reply: string
+  replied_at: string | null
 }
 
 interface FeedbackListResponse {
@@ -49,6 +51,8 @@ export function FeedbackPage() {
   const [page, setPage]           = useState(1)
   const [selected, setSelected]   = useState<Feedback | null>(null)
   const [updating, setUpdating]   = useState(false)
+  const [replyText, setReplyText] = useState('')
+  const [sending, setSending]     = useState(false)
 
   const load = useCallback(async (p = page, s = statusFilter) => {
     setLoading(true)
@@ -73,6 +77,23 @@ export function FeedbackPage() {
       if (selected?.id === id) setSelected(res.data)
     } finally {
       setUpdating(false)
+    }
+  }
+
+  async function sendReply() {
+    if (!selected || !replyText.trim()) return
+    setSending(true)
+    try {
+      const res = await apiClient.post<Feedback>(`/admin/feedback/${selected.id}/reply/`, { reply: replyText.trim() })
+      setItems(prev => prev.map(f => f.id === res.data.id ? res.data : f))
+      setSelected(res.data)
+      setReplyText('')
+      message.success('已回复，用户会收到通知')
+    } catch (e) {
+      const err = (e as { response?: { data?: { error?: string } } }).response?.data?.error
+      message.error(err || '发送失败')
+    } finally {
+      setSending(false)
     }
   }
 
@@ -102,8 +123,13 @@ export function FeedbackPage() {
     {
       title: '状态',
       dataIndex: 'status',
-      render: (v: string) => <Tag color={STATUS_COLORS[v]}>{STATUS_LABELS[v]}</Tag>,
-      width: 80,
+      render: (v: string, r: Feedback) => (
+        <Space size={4}>
+          <Tag color={STATUS_COLORS[v]}>{STATUS_LABELS[v]}</Tag>
+          {r.reply && <Tag color="purple">已回复</Tag>}
+        </Space>
+      ),
+      width: 130,
     },
     {
       title: '时间',
@@ -116,6 +142,7 @@ export function FeedbackPage() {
       render: (_: unknown, record: Feedback) => (
         <Button size="small" icon={<EyeOutlined />} onClick={() => {
           setSelected(record)
+          setReplyText('')
           if (record.status === 'new') updateStatus(record.id, 'read')
         }}>
           查看
@@ -181,6 +208,39 @@ export function FeedbackPage() {
                 <Text type="secondary" style={{ display: 'block', marginBottom: 6 }}>截图：</Text>
                 <Image src={selected.image_url} style={{ maxWidth: '100%', borderRadius: 8 }} />
               </div>
+            )}
+            {selected.reply && (
+              <div>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                  已回复{selected.replied_at ? `（${new Date(selected.replied_at).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })}）` : ''}：
+                </Text>
+                <Paragraph style={{ background: '#f4f0ff', padding: '10px 14px', borderRadius: 8, margin: 0, whiteSpace: 'pre-wrap' }}>
+                  {selected.reply}
+                </Paragraph>
+              </div>
+            )}
+            {selected.user_email ? (
+              <div>
+                <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
+                  {selected.reply ? '再次回复：' : '回复用户（会以系统通知发给用户）：'}
+                </Text>
+                <Input.TextArea
+                  value={replyText}
+                  onChange={e => setReplyText(e.target.value)}
+                  autoSize={{ minRows: 3, maxRows: 8 }}
+                  maxLength={1000}
+                  showCount
+                  placeholder="例如：问题已修复，请重新打开应用试试"
+                />
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                  <Button type="primary" icon={<SendOutlined />} loading={sending}
+                          disabled={!replyText.trim()} onClick={sendReply}>
+                    发送回复
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Text type="secondary">匿名或已删除的用户，无法回复</Text>
             )}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               {selected.status !== 'resolved' && (
