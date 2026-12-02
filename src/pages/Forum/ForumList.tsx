@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import type { ColumnsType } from 'antd/es/table'
 import { adminApi } from '../../api/admin'
+import { runAll } from '../../utils/runAll'
 import { RejectReasonModal } from '../../components/RejectReasonModal'
 import type { ForumPost, ForumKind } from '../../types'
 import dayjs from 'dayjs'
@@ -124,15 +125,15 @@ export function ForumListPage({ kind }: Props) {
   }
 
   const [approvingAll, setApprovingAll] = useState(false)
+  const [approveProgress, setApproveProgress] = useState('')
   const pendingOnPage = items.filter((i) => i.status === 'pending' && i.is_active !== false)
 
   const handleApproveAll = async () => {
     setApprovingAll(true)
-    let ok = 0
-    for (const item of pendingOnPage) {
-      try { await adminApi.approveForumPost(item.id); ok++ } catch { /* counted below */ }
-    }
+    const ok = await runAll(pendingOnPage, (item) => adminApi.approveForumPost(item.id),
+      (done, total) => setApproveProgress(`${done}/${total}`))
     setApprovingAll(false)
+    setApproveProgress('')
     setPendingStatus({})
     if (ok === pendingOnPage.length) message.success(`已通过 ${ok} 条`)
     else message.warning(`已通过 ${ok} 条，${pendingOnPage.length - ok} 条失败`)
@@ -356,7 +357,7 @@ export function ForumListPage({ kind }: Props) {
               loading={approvingAll}
               disabled={pendingOnPage.length === 0}
             >
-              通过本页 ({pendingOnPage.length})
+              {approvingAll ? `正在通过 ${approveProgress}` : `通过本页 (${pendingOnPage.length})`}
             </Button>
           </Popconfirm>
         </Space>

@@ -32,6 +32,26 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
+// One refresh at a time: when the access token expires, every call in flight
+// gets 401 together and they all wait for the same refresh.
+let refreshing: Promise<string> | null = null
+
+function refreshAccess(): Promise<string> {
+  if (!refreshing) {
+    refreshing = (async () => {
+      const parsed = JSON.parse(localStorage.getItem('auth_tokens') || '{}')
+      const res = await axios.post(`${API_URL}/auth/token/refresh/`, { refresh: parsed.refresh })
+      localStorage.setItem('auth_tokens', JSON.stringify({
+        ...parsed,
+        access: res.data.access,
+        ...(res.data.refresh ? { refresh: res.data.refresh } : {}),
+      }))
+      return res.data.access as string
+    })().finally(() => { refreshing = null })
+  }
+  return refreshing
+}
+
 // Auto-refresh token on 401
 apiClient.interceptors.response.use(
   (response) => response,
@@ -42,16 +62,7 @@ apiClient.interceptors.response.use(
       const tokens = localStorage.getItem('auth_tokens')
       if (tokens) {
         try {
-          const { refresh } = JSON.parse(tokens)
-          const res = await axios.post(`${API_URL}/auth/token/refresh/`, { refresh })
-          const newAccess = res.data.access
-          const parsed = JSON.parse(tokens)
-          const updated = {
-            ...parsed,
-            access: newAccess,
-            ...(res.data.refresh ? { refresh: res.data.refresh } : {}),
-          }
-          localStorage.setItem('auth_tokens', JSON.stringify(updated))
+          const newAccess = await refreshAccess()
           original.headers.Authorization = `Bearer ${newAccess}`
           return apiClient(original)
         } catch {

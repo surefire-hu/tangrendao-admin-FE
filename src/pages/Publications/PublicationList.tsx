@@ -9,6 +9,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import type { ColumnsType } from 'antd/es/table'
 import { adminApi } from '../../api/admin'
+import { runAll } from '../../utils/runAll'
 import { RejectReasonModal } from '../../components/RejectReasonModal'
 import type { ClassifiedItem, JobPost, JobSeek, PublicationType } from '../../types'
 import dayjs from 'dayjs'
@@ -89,6 +90,7 @@ export function PublicationListPage({ type }: Props) {
 
   const [authors, setAuthors] = useState<Record<string, { author_id: string | null; author_name: string | null; is_bot: boolean }>>({})
   const [approvingAll, setApprovingAll] = useState(false)
+  const [approveProgress, setApproveProgress] = useState('')
 
   const fetchItems = useCallback(async () => {
     setLoading(true)
@@ -175,11 +177,10 @@ export function PublicationListPage({ type }: Props) {
 
   const handleApproveAll = async () => {
     setApprovingAll(true)
-    let ok = 0
-    for (const item of pendingOnPage) {
-      try { await adminApi.approvePublication(activeTab, item.id); ok++ } catch { /* counted below */ }
-    }
+    const ok = await runAll(pendingOnPage, (item) => adminApi.approvePublication(activeTab, item.id),
+      (done, total) => setApproveProgress(`${done}/${total}`))
     setApprovingAll(false)
+    setApproveProgress('')
     setPendingStatus({})
     if (ok === pendingOnPage.length) message.success(`已通过 ${ok} 条`)
     else message.warning(`已通过 ${ok} 条，${pendingOnPage.length - ok} 条失败`)
@@ -428,7 +429,7 @@ export function PublicationListPage({ type }: Props) {
             loading={approvingAll}
             disabled={pendingOnPage.length === 0}
           >
-            通过本页 ({pendingOnPage.length})
+            {approvingAll ? `正在通过 ${approveProgress}` : `通过本页 (${pendingOnPage.length})`}
           </Button>
         </Popconfirm>
       </Space>
