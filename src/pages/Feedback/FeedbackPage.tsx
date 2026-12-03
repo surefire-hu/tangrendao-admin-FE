@@ -3,6 +3,7 @@ import {
   Table, Tag, Select, Button, Modal, Image, Typography, Space, Badge, Input, message,
 } from 'antd'
 import { CheckCircleOutlined, EyeOutlined, SendOutlined } from '@ant-design/icons'
+import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../../api/client'
 
 const { Text, Paragraph } = Typography
@@ -10,6 +11,9 @@ const { Text, Paragraph } = Typography
 interface Feedback {
   id: string
   user_email: string | null
+  user_id: string | null
+  user_name: string | null
+  user_kind: string | null
   description: string
   image_url: string | null
   status: 'new' | 'read' | 'resolved'
@@ -22,6 +26,17 @@ interface Feedback {
 interface FeedbackListResponse {
   count: number
   results: Feedback[]
+}
+
+function UserCell({ f }: { f: Feedback }) {
+  const navigate = useNavigate()
+  if (!f.user_id) return <Text type="secondary">已删除的用户</Text>
+  return (
+    <a onClick={() => navigate(`/users/${f.user_id}`)}>
+      {f.user_kind && <Tag style={{ marginRight: 4 }}>{f.user_kind}</Tag>}
+      {f.user_email || f.user_name || f.user_id.slice(0, 8)}
+    </a>
+  )
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -100,9 +115,9 @@ export function FeedbackPage() {
   const columns = [
     {
       title: '用户',
-      dataIndex: 'user_email',
-      render: (v: string | null) => <Text type="secondary">{v ?? '匿名'}</Text>,
-      width: 180,
+      dataIndex: 'user_id',
+      render: (_: unknown, r: Feedback) => <UserCell f={r} />,
+      width: 220,
     },
     {
       title: '描述',
@@ -191,7 +206,7 @@ export function FeedbackPage() {
           <Space direction="vertical" style={{ width: '100%' }} size={16}>
             <div>
               <Text type="secondary">用户：</Text>
-              <Text>{selected.user_email ?? '匿名'}</Text>
+              <UserCell f={selected} />
             </div>
             <div>
               <Text type="secondary">状态：</Text>
@@ -219,7 +234,7 @@ export function FeedbackPage() {
                 </Paragraph>
               </div>
             )}
-            {selected.user_email ? (
+            {selected.user_id ? (
               <div>
                 <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>
                   {selected.reply ? '再次回复：' : '回复用户（会以系统通知发给用户）：'}
@@ -240,7 +255,7 @@ export function FeedbackPage() {
                 </div>
               </div>
             ) : (
-              <Text type="secondary">匿名或已删除的用户，无法回复</Text>
+              <Text type="secondary">该用户已删除，无法回复</Text>
             )}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               {selected.status !== 'resolved' && (
