@@ -19,6 +19,7 @@ import {
   IdcardOutlined,
   MobileOutlined,
   GiftOutlined,
+  MoneyCollectOutlined,
   MessageOutlined,
   CommentOutlined,
   VideoCameraOutlined,
@@ -53,6 +54,7 @@ export function AdminLayout() {
   const [claimsUnread, setClaimsUnread]         = useState(0)
   const [unbanPending, setUnbanPending]         = useState(0)
   const [refundsPending, setRefundsPending]     = useState(0)
+  const [benefitsPending, setBenefitsPending]   = useState(0)
   const [supportOnline, setSupportOnline]       = useState(false)
   const [supportOnlineLoading, setSupportOnlineLoading] = useState(false)
 
@@ -79,6 +81,9 @@ export function AdminLayout() {
         .catch(() => {})
       apiClient.get<{ count: number }>('/specialists/admin/refund-requests/?status=pending&page_size=1')
         .then(r => setRefundsPending(r.data.count ?? 0))
+        .catch(() => {})
+      apiClient.get<{ count: number }>('/benefits/admin/pending-count/')
+        .then(r => setBenefitsPending(r.data.count))
         .catch(() => {})
     }
     fetchSupportUnread()
@@ -198,6 +203,15 @@ export function AdminLayout() {
       key: '/broadcast',
       icon: <SendOutlined />,
       label: '广播通知',
+    },
+    {
+      key: '/benefits',
+      icon: <MoneyCollectOutlined />,
+      label: (
+        <Badge count={benefitsPending} size="small" offset={[6, 0]}>
+          补贴审核
+        </Badge>
+      ),
     },
     {
       key: '/feedback',
