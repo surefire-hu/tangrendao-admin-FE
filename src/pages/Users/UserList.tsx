@@ -248,6 +248,17 @@ export function UserListPage() {
       render: (c: string) => <Text type="secondary">{c}</Text>,
     },
     {
+      title: '城市',
+      dataIndex: 'city',
+      width: 120,
+      render: (c: string | undefined, u) =>
+        c ? (
+          <Tooltip title={`${u.city_province || ''} · ${u.city_at ? dayjs(u.city_at).format('YYYY-MM-DD') : ''} 定位`}>
+            <Tag color="geekblue">{c}</Tag>
+          </Tooltip>
+        ) : <Text type="secondary">—</Text>,
+    },
+    {
       title: '状态',
       dataIndex: 'is_active',
       width: 90,
