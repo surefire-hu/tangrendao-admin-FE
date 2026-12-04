@@ -163,10 +163,6 @@ export interface AdminUser {
   gender: Gender | null
   moderator_roles: ModeratorContentType[]
   country: string
-  // Town of the last position the user shared ('' = never shared)
-  city?: string
-  city_province?: string
-  city_at?: string | null
   created_at: string
   last_login: string | null
   last_active_at: string | null

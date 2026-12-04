@@ -264,11 +264,6 @@ export function UserDetailPage() {
 
             <Descriptions column={1} size="small" labelStyle={{ color: token.colorTextSecondary, width: 110 }}>
               <Descriptions.Item label="国家">{user.country}</Descriptions.Item>
-              <Descriptions.Item label="城市">
-                {user.city
-                  ? <><Tag color="geekblue">{user.city}</Tag>{user.city_province} {user.city_at && `（${dayjs(user.city_at).format('YYYY-MM-DD')} 定位）`}</>
-                  : '—（未分享位置）'}
-              </Descriptions.Item>
               <Descriptions.Item label="用户名">{user.username ?? '—'}</Descriptions.Item>
               <Descriptions.Item label="注册时间">
                 {dayjs(user.created_at).format('YYYY-MM-DD')}
