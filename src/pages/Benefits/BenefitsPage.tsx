@@ -32,6 +32,7 @@ interface Benefit {
   deadline: string | null
   audiences: string[]
   isee_max: number | null
+  for_business: boolean
   source_url: string
   source_name: string
   original_title: string
@@ -173,7 +174,7 @@ export function BenefitsPage() {
       title: '补贴',
       render: (_: unknown, b: Benefit) => (
         <div>
-          <Text strong>{b.title}</Text>
+          {b.for_business && <Tag color="purple">企业</Tag>}<Text strong>{b.title}</Text>
           <div><Text type="secondary" style={{ fontSize: 12 }}>{b.original_title}</Text></div>
           {tab === 'rejected' && b.ai_note && <div><Text type="secondary" style={{ fontSize: 12 }}>{b.ai_note}</Text></div>}
         </div>
@@ -276,6 +277,9 @@ export function BenefitsPage() {
                   <Form.Item name="deadline" label="截止日期"><DatePicker /></Form.Item>
                   <Form.Item name="isee_max" label="ISEE 上限 (€)"><InputNumber min={0} step={1000} style={{ width: 140 }} /></Form.Item>
                 </Space>
+                <Form.Item name="for_business" label="给企业/商家（小程序里放在「企业与商家」，个人和家庭默认看不到）" valuePropName="checked">
+                  <Switch checkedChildren="企业" unCheckedChildren="个人/家庭" />
+                </Form.Item>
                 <Form.Item name="audiences" label="适用人群（决定通知谁；空 = 所有人）">
                   <Select mode="multiple" allowClear options={Object.entries(audiences).map(([value, label]) => ({ value, label }))} />
                 </Form.Item>
