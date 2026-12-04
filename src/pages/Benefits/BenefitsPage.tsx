@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   Table, Tag, Button, Drawer, Form, Input, Select, DatePicker, InputNumber, Space, Tabs, Modal,
-  Typography, Switch, message, Popconfirm, Alert, Row, Col, Badge,
+  Typography, Switch, message, Popconfirm, Alert, Row, Col, Badge, Tooltip,
 } from 'antd'
 import { PlusOutlined, CheckOutlined, CloseOutlined, SaveOutlined, LinkOutlined, ReloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -33,6 +33,7 @@ interface Benefit {
   audiences: string[]
   isee_max: number | null
   for_business: boolean
+  warnings?: { level: 'warn' | 'info'; text: string }[]
   source_url: string
   source_name: string
   original_title: string
@@ -180,6 +181,19 @@ export function BenefitsPage() {
         </div>
       ),
     },
+    {
+      title: '检查', width: 70,
+      render: (_: unknown, b: Benefit) => {
+        const w = b.warnings || []
+        const n = w.filter(x => x.level === 'warn').length
+        if (!w.length) return tab === 'pending' ? <Tag color="green">OK</Tag> : null
+        return (
+          <Tooltip title={<ul style={{ margin: 0, paddingLeft: 16 }}>{w.map((x, i) => <li key={i}>{x.text}</li>)}</ul>}>
+            <Tag color={n ? 'orange' : 'blue'}>{n ? `⚠ ${n}` : `ⓘ ${w.length}`}</Tag>
+          </Tooltip>
+        )
+      },
+    },
     { title: '金额', dataIndex: 'amount', width: 180, render: (v: string) => v || '—' },
     { title: '截止', dataIndex: 'deadline', width: 110, render: (v: string | null) => v || '—' },
     { title: '来源', dataIndex: 'source_name', width: 150, render: (v: string) => v || '人工添加' },
@@ -256,7 +270,16 @@ export function BenefitsPage() {
         {selected && (
           <Row gutter={24}>
             <Col xs={24} lg={13}>
-              {selected.ai_note && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message="AI 不确定的地方" description={selected.ai_note} />}
+              {/* What to check before publishing (computed by the backend: old years, no amount,
+                  no date, no residence-permit rule, the AI's doubts) — none: the card looks complete. */}
+              {selected.status !== 'published' && (selected.warnings?.length ? (
+                <Alert type={selected.warnings.some(w => w.level === 'warn') ? 'warning' : 'info'} showIcon style={{ marginBottom: 12 }}
+                  message="发布前请检查"
+                  description={<ul style={{ margin: 0, paddingLeft: 18 }}>{selected.warnings.map((w, i) => (
+                    <li key={i} style={w.level === 'warn' ? { color: '#d46b08', fontWeight: 600 } : undefined}>{w.text}</li>))}</ul>} />
+              ) : selected.status === 'pending' && (
+                <Alert type="success" showIcon style={{ marginBottom: 12 }} message="没有发现问题，可以直接发布" />
+              ))}
               {selected.status === 'published' && (
                 <Alert type="success" showIcon style={{ marginBottom: 12 }}
                   message={`${fmt(selected.reviewed_at)} 由 ${selected.reviewed_by_name || '—'} 发布，已通知 ${selected.notified} 人`} />
