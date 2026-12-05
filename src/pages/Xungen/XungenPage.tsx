@@ -21,6 +21,7 @@ interface Row {
   pinyin?: string; junwang?: string; tanghao?: string; origin?: string
   famous?: { name: string; note: string }[]
   distribution?: Record<string, number>; distribution_source?: string
+  rank?: number | null; rank_source?: string
   // hometowns
   slug?: string; province?: string; aliases?: string[]; story?: string; italy?: string; order?: number
 }
@@ -114,6 +115,7 @@ export function XungenPage() {
     { title: kind === 'surnames' ? '郡望 / 堂号' : '内容', render: (_: unknown, r: Row) => kind === 'surnames'
         ? <Text>{[r.junwang, r.tanghao].filter(Boolean).join(' · ') || '—'}</Text>
         : <Text type="secondary" ellipsis style={{ maxWidth: 420 }}>{r.story || '—'}</Text> },
+    ...(kind === 'surnames' ? [{ title: '排名', dataIndex: 'rank', width: 70, render: (r: number | null) => r ? `第 ${r}` : '—' }] : []),
     ...(kind === 'surnames' ? [{ title: '分布图', width: 90,
       render: (_: unknown, r: Row) => r.distribution && Object.keys(r.distribution).length ? <Tag color="blue">有数据</Tag> : <Text type="secondary">—</Text> }] : []),
     { title: 'AI 的疑问', dataIndex: 'ai_note', width: 260, render: (t: string) => t ? <Text type="warning" ellipsis style={{ maxWidth: 240 }}>{t}</Text> : null },
@@ -157,6 +159,10 @@ export function XungenPage() {
                 <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="只填有出处的真实数据" />
               </Form.Item>
               <Form.Item name="distribution_source" label="分布数据来源（有分布数据时必填，显示在图下方）"><Input /></Form.Item>
+              <Space align="start">
+                <Form.Item name="rank" label="全国排名（第几大姓）"><InputNumber min={1} max={9999} style={{ width: 120 }} /></Form.Item>
+                <Form.Item name="rank_source" label="排名来源（有排名时必填）"><Input style={{ width: 380 }} /></Form.Item>
+              </Space>
             </>
           ) : (
             <>
