@@ -32,8 +32,41 @@ const textToFamous = (t: string) => (t || '').split('\n').map(l => l.trim()).fil
   return { name: name.trim(), note: rest.join('｜').trim() }
 })
 
+// Surnames people looked up in 寻根 and found no page for — most wanted first.
+type Miss = { id: number; name: string; count: number; users: number; last_seen: string }
+function Misses() {
+  const [rows, setRows] = useState<Miss[]>([])
+  const [loading, setLoading] = useState(false)
+  const load = useCallback(async () => {
+    setLoading(true)
+    try { setRows((await apiClient.get<Miss[]>('/xungen/admin/misses/')).data) }
+    catch { message.error('加载失败') }
+    finally { setLoading(false) }
+  }, [])
+  useEffect(() => { void load() }, [load])
+  async function dismiss(name: string) {
+    await apiClient.delete('/xungen/admin/misses/', { data: { name } })
+    setRows(r => r.filter(x => x.name !== name))
+  }
+  return (
+    <>
+      <Alert type="info" showIcon style={{ marginBottom: 12 }}
+        message="用户在寻根里搜过、但还没有资料的姓。先补找的人多的；补好的姓发布后会自动从这里消失。不是真姓（打错字、名字）的可以忽略。" />
+      <Table rowKey="id" loading={loading} dataSource={rows} size="middle" pagination={{ pageSize: 50 }} columns={[
+        { title: '姓', dataIndex: 'name', width: 90, render: (n: string) => <Typography.Text strong style={{ fontSize: 18 }}>{n}</Typography.Text> },
+        { title: '多少人找过', dataIndex: 'users', width: 120 },
+        { title: '搜了几次', dataIndex: 'count', width: 110 },
+        { title: '最近一次', dataIndex: 'last_seen', render: (d: string) => new Date(d).toLocaleString('zh-CN') },
+        { title: '', width: 90, render: (_: unknown, r: Miss) => <Button size="small" onClick={() => dismiss(r.name)}>忽略</Button> },
+      ]} />
+    </>
+  )
+}
+
 export function XungenPage() {
-  const [kind, setKind] = useState<Kind>('surnames')
+  const [tab, setTab] = useState<Kind | 'misses'>('surnames')
+  const kind: Kind = tab === 'misses' ? 'surnames' : tab
+  const setKind = (k: string) => setTab(k as Kind | 'misses')
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState<Row | null>(null)
@@ -126,12 +159,14 @@ export function XungenPage() {
   return (
     <div>
       <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
-        <Tabs activeKey={kind} onChange={k => setKind(k as Kind)} items={[{ key: 'surnames', label: '姓氏' }, { key: 'hometowns', label: '侨乡' }]} />
-        <Button type="primary" icon={<RobotOutlined />} onClick={() => setDraftOpen(true)}>AI 起草</Button>
+        <Tabs activeKey={tab} onChange={setKind} items={[{ key: 'surnames', label: '姓氏' }, { key: 'hometowns', label: '侨乡' }, { key: 'misses', label: '用户在找的姓' }]} />
+        {tab !== 'misses' && <Button type="primary" icon={<RobotOutlined />} onClick={() => setDraftOpen(true)}>AI 起草</Button>}
       </Space>
+      {tab === 'misses' ? <Misses /> : <>
       <Alert type="info" showIcon style={{ marginBottom: 12 }}
         message="AI 写的是草稿：核对事实（起源、郡望、名人、侨史）后再发布。已发布的内容 AI 不会再改。分布图只能填有出处的真实数据。" />
       <Table rowKey="id" loading={loading} dataSource={rows} columns={columns} pagination={{ pageSize: 50 }} size="middle" />
+      </>}
 
       <Drawer open={!!editing} width={640} onClose={() => setEditing(null)}
         title={editing ? `${editing.name} ${editing.status === 'published' ? '（已发布）' : '（待审核）'}` : ''}
