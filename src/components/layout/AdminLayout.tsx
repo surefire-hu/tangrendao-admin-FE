@@ -3,6 +3,7 @@ import { Layout, Menu, Avatar, Dropdown, Typography, Space, theme, Badge, Switch
 import { supportApi } from '../../api/support'
 import {
   DashboardOutlined,
+  BranchesOutlined,
   UserOutlined,
   NotificationOutlined,
   ShoppingOutlined,
@@ -212,6 +213,11 @@ export function AdminLayout() {
           补贴审核
         </Badge>
       ),
+    },
+    {
+      key: '/xungen',
+      icon: <BranchesOutlined />,
+      label: '寻根内容',
     },
     {
       key: '/feedback',

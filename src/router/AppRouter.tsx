@@ -29,6 +29,7 @@ import { BroadcastPage } from '../pages/Broadcast/BroadcastPage'
 import { CurrencyPage } from '../pages/Currency/CurrencyPage'
 import { FeedbackPage } from '../pages/Feedback/FeedbackPage'
 import { BenefitsPage } from '../pages/Benefits/BenefitsPage'
+import { XungenPage } from '../pages/Xungen/XungenPage'
 import { PromotionsPage } from '../pages/Promotions/PromotionsPage'
 import { SupportInboxPage } from '../pages/Support/SupportInboxPage'
 import { CountryListPage } from '../pages/Geography/CountryListPage'
@@ -99,6 +100,7 @@ export function AppRouter() {
           <Route path="currency" element={<CurrencyPage />} />
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="benefits" element={<BenefitsPage />} />
+          <Route path="xungen" element={<XungenPage />} />
           <Route path="promotions" element={<PromotionsPage />} />
           <Route path="support" element={<SupportInboxPage />} />
           <Route path="geography" element={<CountryListPage />} />
