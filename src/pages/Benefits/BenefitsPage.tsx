@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   Table, Tag, Button, Drawer, Form, Input, Select, DatePicker, InputNumber, Space, Tabs, Modal,
   Typography, Switch, message, Popconfirm, Alert, Row, Col, Badge, Tooltip,
+  Radio,
 } from 'antd'
 import { PlusOutlined, CheckOutlined, CloseOutlined, SaveOutlined, LinkOutlined, ReloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
@@ -33,6 +34,7 @@ interface Benefit {
   audiences: string[]
   isee_max: number | null
   for_business: boolean
+  gender: '' | 'f' | 'm'
   warnings?: { level: 'warn' | 'info'; text: string }[]
   source_url: string
   source_name: string
@@ -175,7 +177,7 @@ export function BenefitsPage() {
       title: '补贴',
       render: (_: unknown, b: Benefit) => (
         <div>
-          {b.for_business && <Tag color="purple">企业</Tag>}<Text strong>{b.title}</Text>
+          {b.for_business && <Tag color="purple">企业</Tag>}{b.gender === 'f' && <Tag color="magenta">女性</Tag>}{b.gender === 'm' && <Tag color="blue">男性</Tag>}<Text strong>{b.title}</Text>
           <div><Text type="secondary" style={{ fontSize: 12 }}>{b.original_title}</Text></div>
           {tab === 'rejected' && b.ai_note && <div><Text type="secondary" style={{ fontSize: 12 }}>{b.ai_note}</Text></div>}
         </div>
@@ -302,6 +304,9 @@ export function BenefitsPage() {
                 </Space>
                 <Form.Item name="for_business" label="给企业/商家（小程序里放在「企业与商家」，个人和家庭默认看不到）" valuePropName="checked">
                   <Switch checkedChildren="企业" unCheckedChildren="个人/家庭" />
+                </Form.Item>
+                <Form.Item name="gender" label="只限女性 / 只限男性（妈妈奖金、产假、女性创业 = 女性；父亲陪产假 = 男性）。另一个性别的人完全看不到">
+                  <Radio.Group optionType="button" options={[{ value: '', label: '男女都可以' }, { value: 'f', label: '只限女性' }, { value: 'm', label: '只限男性' }]} />
                 </Form.Item>
                 <Form.Item name="audiences" label="适用人群（决定通知谁；空 = 所有人）">
                   <Select mode="multiple" allowClear options={Object.entries(audiences).map(([value, label]) => ({ value, label }))} />
