@@ -7,12 +7,14 @@ import { ArrowLeftOutlined, UploadOutlined, SaveOutlined } from '@ant-design/ico
 import type { UploadProps } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import type { AdminNewsArticle, AdminNewsArticleInput } from '../../types'
 
 const { Title, Text } = Typography
 const { TextArea } = Input
 
 export function NewsEditPage() {
+  const isMobile = useIsMobile()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const isEdit = !!id
@@ -98,7 +100,7 @@ export function NewsEditPage() {
         form={form}
         initialValues={{ is_original: true, is_published: false, country: '' }}
       >
-        <Row gutter={24}>
+        <Row gutter={[24, 16]}>
           <Col xs={24} lg={16}>
             <Card>
               <Form.Item label="标题" name="title"
@@ -113,7 +115,7 @@ export function NewsEditPage() {
               <Form.Item label="正文 (HTML)" name="content_html"
                          rules={[{ required: true, message: '请输入正文' }]}>
                 <TextArea
-                  rows={18}
+                  rows={isMobile ? 12 : 18}
                   placeholder="支持 HTML 标签 — 段落用 <p>...</p>, 换行 <br/>, 图片 <img src=...>"
                   style={{ fontFamily: 'monospace', fontSize: 13 }}
                 />

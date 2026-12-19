@@ -121,7 +121,7 @@ export function LeaderboardPage() {
       render: (score: number, item) => (
         <Tooltip title={breakdown(item)}>
           <Text strong style={{ fontSize: 15 }}>{score.toLocaleString()}</Text>
-          <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>{breakdown(item)}</Text>
+          <Text type="secondary" className="admin-hide-mobile" style={{ fontSize: 12, marginLeft: 8 }}>{breakdown(item)}</Text>
         </Tooltip>
       ),
     },
@@ -129,6 +129,7 @@ export function LeaderboardPage() {
       title: '发布时间',
       dataIndex: 'created_at',
       width: 120,
+      responsive: ['md'],
       render: (d: string) => (
         <Tooltip title={dayjs(d).format('YYYY-MM-DD HH:mm')}>
           <Text type="secondary" style={{ fontSize: 12 }}>{dayjs(d).fromNow()}</Text>
@@ -160,6 +161,7 @@ export function LeaderboardPage() {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
             style={{ width: 260 }}
+            className="admin-full-mobile"
             allowClear
           />
         </Space>
@@ -170,6 +172,7 @@ export function LeaderboardPage() {
           rowKey="id"
           loading={loading}
           size="small"
+          scroll={{ x: 'max-content' }}
           pagination={{
             current: page,
             pageSize: PAGE_SIZE,

@@ -144,7 +144,7 @@ function TopupTab() {
       initialValues={{ candy_amount: 0, coin_amount: 0 }}
      >
       <Row gutter={16}>
-       <Col span={12}>
+       <Col xs={24} sm={12}>
         <Form.Item
          name="candy_amount"
          label="糖果数量"
@@ -154,7 +154,7 @@ function TopupTab() {
          <InputNumber style={{ width: '100%' }} step={10} />
         </Form.Item>
        </Col>
-       <Col span={12}>
+       <Col xs={24} sm={12}>
         <Form.Item
          name="coin_amount"
          label="金币数量"
@@ -449,7 +449,7 @@ function MonitorTab() {
        dataSource={stats.top_candy_holders}
        pagination={false}
        size="small"
-       scroll={{ y: 340 }}
+       scroll={{ x: 'max-content', y: 340 }}
       />
      </Card>
     </Col>
@@ -461,7 +461,7 @@ function MonitorTab() {
        dataSource={stats.top_coin_holders}
        pagination={false}
        size="small"
-       scroll={{ y: 340 }}
+       scroll={{ x: 'max-content', y: 340 }}
       />
      </Card>
     </Col>
@@ -502,7 +502,7 @@ function MonitorTab() {
      dataSource={movements}
      loading={movementsLoading}
      size="small"
-     scroll={{ y: 420 }}
+     scroll={{ x: 'max-content', y: 420 }}
      pagination={
       range === '50'
        ? false
@@ -736,7 +736,7 @@ function AnomalyTab() {
 
  return (
   <Space direction="vertical" size={16} style={{ width: '100%' }}>
-   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
     <Space>
      <WarningOutlined style={{ color: token.colorError }} />
      <Text>
@@ -1090,6 +1090,7 @@ function PackagesTab() {
      loading={loading}
      size="small"
      pagination={false}
+     scroll={{ x: 'max-content' }}
     />
    </Card>
 
@@ -1104,12 +1105,12 @@ function PackagesTab() {
    >
     <Form form={form} layout="vertical" preserve={false}>
      <Row gutter={12}>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="currency" label="币种 (ISO 4217)" rules={[{ required: true, len: 3 }]}>
         <Input maxLength={3} placeholder="EUR" />
        </Form.Item>
       </Col>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="platform" label="平台" rules={[{ required: true }]}>
         <Select options={PLATFORM_OPTIONS} />
        </Form.Item>
@@ -1139,7 +1140,7 @@ function PackagesTab() {
      )}
 
      <Row gutter={12}>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item
         name="amount"
         label={formPlatform === 'ios' ? '参考价格（仅记录）' : '价格'}
@@ -1149,31 +1150,31 @@ function PackagesTab() {
         <InputNumber min={1} style={{ width: '100%' }} />
        </Form.Item>
       </Col>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="candy" label="糖果数量" rules={[{ required: true, type: 'number', min: 1 }]}>
         <InputNumber min={1} style={{ width: '100%' }} />
        </Form.Item>
       </Col>
      </Row>
      <Row gutter={12}>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="display_order" label="排序" rules={[{ required: true, type: 'number', min: 0 }]}>
         <InputNumber min={0} style={{ width: '100%' }} />
        </Form.Item>
       </Col>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="is_active" label="启用" valuePropName="checked">
         <Switch />
        </Form.Item>
       </Col>
      </Row>
      <Row gutter={12}>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="is_popular" label="标记为热门" valuePropName="checked">
         <Switch />
        </Form.Item>
       </Col>
-      <Col span={12}>
+      <Col xs={24} sm={12}>
        <Form.Item name="popular_label" label="热门标签">
         <Input placeholder="最受欢迎" maxLength={40} />
        </Form.Item>

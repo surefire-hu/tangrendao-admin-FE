@@ -96,7 +96,7 @@ export function RevenueTransactionsModal({ open, period, currencies, onClose }: 
       render: (_, t) => <Text strong>{t.amount} {t.currency}</Text>,
       width: 110,
     },
-    { title: '糖果', dataIndex: 'candy_amount', width: 70 },
+    { title: '糖果', dataIndex: 'candy_amount', width: 70, responsive: ['md'] },
     {
       title: '支付方式',
       dataIndex: 'provider',
@@ -112,6 +112,7 @@ export function RevenueTransactionsModal({ open, period, currencies, onClose }: 
         <Space size={4}>{PLATFORM_INFO[v]?.icon}<Text>{PLATFORM_INFO[v]?.label ?? v}</Text></Space>
       ),
       width: 110,
+      responsive: ['md'],
     },
     {
       title: '时间',

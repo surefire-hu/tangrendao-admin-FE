@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import type { ColumnsType } from 'antd/es/table'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import { runAll } from '../../utils/runAll'
 import { RejectReasonModal } from '../../components/RejectReasonModal'
 import type { ForumPost, ForumKind } from '../../types'
@@ -38,6 +39,7 @@ interface Props {
 }
 
 export function ForumListPage({ kind }: Props) {
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { token } = theme.useToken()
   const [items, setItems] = useState<ForumPost[]>([])
@@ -153,6 +155,7 @@ export function ForumListPage({ kind }: Props) {
       title: '封面',
       key: 'cover',
       width: 64,
+      responsive: ['sm'],
       render: (_, item) => {
         const src = item.cover_image
         if (!src && item.post_type === 'video') {
@@ -185,7 +188,7 @@ export function ForumListPage({ kind }: Props) {
       title: '标题',
       key: 'title',
       render: (_, item) => (
-        <div>
+        <div style={{ maxWidth: isMobile ? 190 : 480, whiteSpace: 'normal' }}>
           <Text
             strong
             style={{ cursor: 'pointer', color: token.colorPrimary }}
@@ -239,12 +242,14 @@ export function ForumListPage({ kind }: Props) {
       title: '国家',
       dataIndex: 'country',
       width: 60,
+      responsive: ['md'],
       render: (c: string) => <Text type="secondary">{c}</Text>,
     },
     {
       title: '互动',
       key: 'engagement',
       width: 160,
+      responsive: ['md'],
       render: (_, item) => (
         <Space size="small" wrap>
           <Text type="secondary" style={{ fontSize: 11 }}><EyeOutlined /> {item.view_count}</Text>
@@ -258,12 +263,14 @@ export function ForumListPage({ kind }: Props) {
       title: '曝光',
       dataIndex: 'impression_count',
       width: 80,
+      responsive: ['md'],
       render: (v: number) => <Text style={{ fontSize: 12 }}>{(v ?? 0).toLocaleString()}</Text>,
     },
     {
       title: '发布时间',
       dataIndex: 'created_at',
       width: 110,
+      responsive: ['sm'],
       render: (d: string) => (
         <Tooltip title={dayjs(d).format('YYYY-MM-DD HH:mm')}>
           <Text type="secondary" style={{ fontSize: 12 }}>{dayjs(d).fromNow()}</Text>
@@ -310,19 +317,19 @@ export function ForumListPage({ kind }: Props) {
     <div>
       <Title level={4} style={{ marginBottom: 20 }}>{title}</Title>
       <Card>
-        <Space style={{ marginBottom: 16 }} wrap>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16, alignItems: 'center' }}>
           <Input
             placeholder="搜索标题或作者..."
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-            style={{ width: 260 }}
+            style={{ width: isMobile ? '100%' : 260 }}
             allowClear
           />
           <Select
             placeholder="状态"
             allowClear
-            style={{ width: 140 }}
+            style={{ width: isMobile ? 'calc(50% - 4px)' : 140 }}
             value={status}
             onChange={(v) => { setStatus(v); setPage(1) }}
             options={Object.entries(statusLabels).map(([v, l]) => ({ value: v, label: l }))}
@@ -330,7 +337,7 @@ export function ForumListPage({ kind }: Props) {
           <Select
             placeholder="分类"
             allowClear
-            style={{ width: 140 }}
+            style={{ width: isMobile ? 'calc(50% - 4px)' : 140 }}
             value={category}
             onChange={(v) => { setCategory(v); setPage(1) }}
             options={Object.entries(categoryLabels).map(([v, l]) => ({ value: v, label: l }))}
@@ -338,7 +345,7 @@ export function ForumListPage({ kind }: Props) {
           <Select
             placeholder="发布者"
             allowClear
-            style={{ width: 140 }}
+            style={{ width: isMobile ? 'calc(50% - 4px)' : 140 }}
             value={author}
             onChange={(v) => { setAuthor(v); setPage(1) }}
             options={[
@@ -360,7 +367,7 @@ export function ForumListPage({ kind }: Props) {
               {approvingAll ? `正在通过 ${approveProgress}` : `通过本页 (${pendingOnPage.length})`}
             </Button>
           </Popconfirm>
-        </Space>
+        </div>
 
         <Table
           columns={columns}
@@ -368,6 +375,7 @@ export function ForumListPage({ kind }: Props) {
           rowKey="id"
           loading={loading}
           size="small"
+          scroll={{ x: 'max-content' }}
           pagination={{
             current: page,
             pageSize: PAGE_SIZE,

@@ -181,12 +181,12 @@ export function BroadcastPage() {
           <Divider orientation="left" plain>目标用户</Divider>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="target_role" label="用户角色">
                 <Select options={ROLE_OPTIONS} />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="target_country" label="国家">
                 <Select options={COUNTRY_OPTIONS} />
               </Form.Item>

@@ -3,13 +3,14 @@ import {
   Layout, List, Avatar, Typography, Badge, Button, Input, Empty,
   Popconfirm, Tabs, Tag, Space, Tooltip, message,
 } from 'antd'
-import { UserOutlined, LockOutlined, SendOutlined, ReloadOutlined, TeamOutlined, FilePdfOutlined, FileOutlined, PaperClipOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, UserOutlined, LockOutlined, SendOutlined, ReloadOutlined, TeamOutlined, FilePdfOutlined, FileOutlined, PaperClipOutlined } from '@ant-design/icons'
 import {
   supportApi,
   type SupportConversation,
   type SupportMessage,
   type ClaimResponse,
 } from '../../api/support'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const CLAIM_HEARTBEAT_MS = 60_000   // refresh < 2min TTL
 
@@ -44,6 +45,8 @@ export function SupportInboxPage() {
   const [closing, setClosing]           = useState(false)
   const [currentConv, setCurrentConv]   = useState<SupportConversation | null>(null)
   const [claimInfo, setClaimInfo]       = useState<ClaimResponse | null>(null)
+  // Phones show one pane at a time: the list, or (once one is tapped) the thread.
+  const isMobile = useIsMobile()
 
   const socketRef = useRef<WebSocket | null>(null)
   const listEndRef = useRef<HTMLDivElement | null>(null)
@@ -202,14 +205,30 @@ export function SupportInboxPage() {
     }
   }
 
+  function backToList() {
+    setSelectedId(null)
+    setMessages([])
+    setCurrentConv(null)
+  }
+
+  const showList   = !isMobile || !selectedId
+  const showThread = !isMobile || !!selectedId
+
   const isClosed = currentConv?.is_closed === true
   const claimedByOther = !!claimInfo && claimInfo.is_claim_active && !claimInfo.is_claimed_by_me
 
   return (
-    <Layout style={{ height: 'calc(100vh - 112px)', background: '#fff', borderRadius: 8 }}>
+    <Layout style={{
+      // dvh follows the mobile browser bars / keyboard, so the reply box stays visible.
+      height: isMobile ? 'calc(100dvh - 84px)' : 'calc(100vh - 112px)',
+      background: '#fff', borderRadius: 8, overflow: 'hidden',
+    }}>
       <Sider
-        width={320}
-        style={{ background: '#fafafa', borderRight: '1px solid #f0f0f0', overflow: 'auto' }}
+        width={isMobile ? '100%' : 320}
+        style={{
+          background: '#fafafa', borderRight: isMobile ? 'none' : '1px solid #f0f0f0', overflow: 'auto',
+          display: showList ? undefined : 'none',
+        }}
       >
         <div style={{ padding: 12, borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Tabs
@@ -248,7 +267,7 @@ export function SupportInboxPage() {
                   }
                   title={
                     <Space size={6}>
-                      <Text strong ellipsis style={{ maxWidth: 140 }}>
+                      <Text strong ellipsis style={{ maxWidth: isMobile ? 160 : 140 }}>
                         {item.user_display?.name ?? '用户'}
                       </Text>
                       {item.is_closed && <Tag color="default">已关闭</Tag>}
@@ -279,7 +298,7 @@ export function SupportInboxPage() {
         )}
       </Sider>
 
-      <Content style={{ display: 'flex', flexDirection: 'column' }}>
+      <Content style={{ display: showThread ? 'flex' : 'none', flexDirection: 'column', minWidth: 0 }}>
         {!selected ? (
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Empty description="请选择一个会话" />
@@ -288,14 +307,18 @@ export function SupportInboxPage() {
           <>
             <div
               style={{
-                padding: '12px 20px',
+                padding: isMobile ? '8px 10px' : '12px 20px',
                 borderBottom: '1px solid #f0f0f0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                gap: 8,
               }}
             >
-              <Space>
+              <Space size={isMobile ? 6 : 8} style={{ minWidth: 0 }}>
+                {isMobile && (
+                  <Button type="text" icon={<ArrowLeftOutlined />} onClick={backToList} aria-label="返回会话列表" />
+                )}
                 <Avatar icon={<UserOutlined />} src={selected.user_display?.avatar_url ?? undefined} />
                 <div>
                   <Text strong>{selected.user_display?.name ?? '用户'}</Text>
@@ -323,12 +346,12 @@ export function SupportInboxPage() {
                   cancelText="取消"
                   onConfirm={closeConversation}
                 >
-                  <Button danger icon={<LockOutlined />} loading={closing}>结束对话</Button>
+                  <Button danger icon={<LockOutlined />} loading={closing}>{isMobile ? '结束' : '结束对话'}</Button>
                 </Popconfirm>
               )}
             </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', background: '#f5f5f5' }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '12px 10px' : '16px 20px', background: '#f5f5f5' }}>
               {messages.length === 0 && (
                 <div style={{ textAlign: 'center', color: '#999', padding: 40 }}>暂无消息</div>
               )}
@@ -353,7 +376,7 @@ export function SupportInboxPage() {
                   >
                     <div
                       style={{
-                        maxWidth: '65%',
+                        maxWidth: isMobile ? '85%' : '65%',
                         background: fromOperator ? '#1677ff' : '#fff',
                         color: fromOperator ? '#fff' : '#000',
                         padding: '8px 12px',
@@ -425,7 +448,10 @@ export function SupportInboxPage() {
                 <TeamOutlined /> 此对话已被 {claimInfo?.claimed_by?.name} 接管，无法回复
               </div>
             ) : (
-              <div style={{ padding: 12, borderTop: '1px solid #f0f0f0', display: 'flex', gap: 8 }}>
+              <div style={{
+                padding: isMobile ? 8 : 12, borderTop: '1px solid #f0f0f0', display: 'flex', gap: 8, alignItems: 'flex-end',
+                paddingBottom: isMobile ? 'max(8px, env(safe-area-inset-bottom))' : 12,
+              }}>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -442,10 +468,11 @@ export function SupportInboxPage() {
                 <TextArea
                   value={draft}
                   onChange={e => setDraft(e.target.value)}
-                  placeholder="输入回复…（Enter 发送，Shift+Enter 换行）"
+                  placeholder={isMobile ? '输入回复…' : '输入回复…（Enter 发送，Shift+Enter 换行）'}
                   autoSize={{ minRows: 1, maxRows: 5 }}
                   onPressEnter={(e) => {
-                    if (!e.shiftKey) { e.preventDefault(); send() }
+                    // On phones Enter is the keyboard's newline key — send only with the button.
+                    if (!isMobile && !e.shiftKey) { e.preventDefault(); send() }
                   }}
                 />
                 <Button
@@ -455,7 +482,7 @@ export function SupportInboxPage() {
                   onClick={send}
                   disabled={!draft.trim()}
                 >
-                  发送
+                  {isMobile ? null : '发送'}
                 </Button>
               </div>
             )}

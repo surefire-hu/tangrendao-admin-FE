@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Card, Button, Space, Modal, Form, Input, InputNumber, Tooltip, Select,
-  Typography, Empty, Spin, Popconfirm, message, Tag, Row, Col, Avatar,
+  Typography, Empty, Spin, Popconfirm, message, Tag, Row, Col, Avatar, Segmented,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined,
@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons'
 import { adminApi } from '../../api/admin'
 import { SortableList } from '../../components/SortableList'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import type {
   NavCategory, NavGroup, NavSection, NavItem,
   NavCategoryInput, NavGroupInput, NavSectionInput, NavItemInput,
@@ -54,6 +55,14 @@ export function NavigationPage() {
   // null = "全部" filter (show every section). NO_GROUP_KEY = sections with no group.
   const [activeGroupFilter, setActiveGroupFilter] = useState<number | null>(null)
   const [activeSecId, setActiveSecId] = useState<number | null>(null)
+  // Phones: the 4 columns don't fit side by side, so one is shown at a time
+  // (类目 → 分组 → 分区 → 项) and picking a row moves on to the next one.
+  const isMobile = useIsMobile()
+  const [mobileStep, setMobileStep] = useState(0)
+  const goStep = (n: number) => { if (isMobile) setMobileStep(n) }
+  const colStyle = (n: number): React.CSSProperties | undefined =>
+    isMobile && mobileStep !== n ? { display: 'none' } : undefined
+  const bodyMaxHeight = isMobile ? 'calc(100dvh - 250px)' : 'calc(100vh - 260px)'
 
   const load = async () => {
     setLoading(true)
@@ -274,9 +283,9 @@ export function NavigationPage() {
       background: selected ? 'rgba(22,119,255,0.08)' : undefined,
       borderLeft: selected ? '3px solid #1677ff' : '3px solid transparent',
       width: '100%', justifyContent: 'space-between',
-    }} onClick={() => setActiveSecId(sec.id)}>
+    }} onClick={() => { setActiveSecId(sec.id); goStep(3) }}>
       <Space>
-        <HolderOutlined style={{ color: '#bbb' }} />
+        {!isMobile && <HolderOutlined style={{ color: '#bbb' }} />}
         <Avatar size={24} icon={<AppstoreOutlined />} style={{ background: '#52c41a' }} />
         <div>
           <Space size={6}>
@@ -304,26 +313,42 @@ export function NavigationPage() {
   )
 
   return (
-    <div style={{ padding: 24, height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Space style={{ marginBottom: 4, width: '100%', justifyContent: 'space-between' }}>
+    <div style={{ padding: isMobile ? 0 : 24, height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <Space wrap style={{ marginBottom: 4, width: '100%', justifyContent: 'space-between' }}>
         <Title level={3} style={{ margin: 0 }}>服务导航管理</Title>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={load}>刷新</Button>
         </Space>
       </Space>
       <Text type="secondary">
-        拖拽行可调整顺序；选择左侧逐级钻取。本地服务用「生活服务/移民服务」分组；其他类目按需添加分组。
+        {isMobile
+          ? '点选一行进入下一级；用右侧 ↑ ↓ 调整顺序。'
+          : '拖拽行可调整顺序；选择左侧逐级钻取。本地服务用「生活服务/移民服务」分组；其他类目按需添加分组。'}
       </Text>
+      {isMobile && (
+        <Segmented
+          block
+          style={{ marginTop: 12 }}
+          value={mobileStep}
+          onChange={v => setMobileStep(Number(v))}
+          options={[
+            { value: 0, label: '类目' },
+            { value: 1, label: '分组', disabled: !activeCat },
+            { value: 2, label: '分区', disabled: !activeCat },
+            { value: 3, label: '项',   disabled: !activeSec },
+          ]}
+        />
+      )}
 
       <Spin spinning={loading || reordering}>
-        <Row gutter={12} style={{ marginTop: 16 }}>
+        <Row gutter={[12, 12]} style={{ marginTop: isMobile ? 12 : 16 }}>
           {/* ── Col 1: Categories ── */}
-          <Col xs={24} md={6}>
+          <Col xs={24} md={6} style={colStyle(0)}>
             <Card
               size="small"
               title={colHeader(<FolderOutlined />, '类目', data.length,
                               () => setTarget({ kind: 'category', mode: 'create' }), '新建')}
-              bodyStyle={{ padding: 0, maxHeight: 'calc(100vh - 260px)', overflowY: 'auto' }}
+              bodyStyle={{ padding: 0, maxHeight: bodyMaxHeight, overflowY: 'auto' }}
             >
               {data.length === 0 ? <Empty style={{ padding: 32 }} description="暂无类目" /> : (
                 <SortableList items={data} onReorder={reorderCategories} disabled={reordering}>
@@ -335,9 +360,9 @@ export function NavigationPage() {
                         background: selected ? 'rgba(22,119,255,0.08)' : undefined,
                         borderLeft: selected ? '3px solid #1677ff' : '3px solid transparent',
                         width: '100%', justifyContent: 'space-between',
-                      }} onClick={() => setActiveCatId(cat.id)}>
+                      }} onClick={() => { setActiveCatId(cat.id); goStep(1) }}>
                         <Space>
-                          <HolderOutlined style={{ color: '#bbb' }} />
+                          {!isMobile && <HolderOutlined style={{ color: '#bbb' }} />}
                           <Avatar size={24} icon={<FolderOutlined />} style={{ background: '#1677ff' }} />
                           <div>
                             <Space>
@@ -368,7 +393,7 @@ export function NavigationPage() {
           </Col>
 
           {/* ── Col 2: Groups ── */}
-          <Col xs={24} md={5}>
+          <Col xs={24} md={5} style={colStyle(1)}>
             <Card
               size="small"
               title={colHeader(
@@ -378,13 +403,13 @@ export function NavigationPage() {
                 activeCat ? () => setTarget({ kind: 'group', mode: 'create', categoryId: activeCat.id }) : undefined,
                 '新建',
               )}
-              bodyStyle={{ padding: 0, maxHeight: 'calc(100vh - 260px)', overflowY: 'auto' }}
+              bodyStyle={{ padding: 0, maxHeight: bodyMaxHeight, overflowY: 'auto' }}
             >
               {!activeCat ? <Empty style={{ padding: 32 }} description="请先选择类目" /> : (
                 <>
                   {/* "全部" + "未分组" pseudo-rows for filter convenience */}
                   <div
-                    onClick={() => setActiveGroupFilter(null)}
+                    onClick={() => { setActiveGroupFilter(null); goStep(2) }}
                     style={{
                       padding: '10px 12px', cursor: 'pointer',
                       background: activeGroupFilter === null ? 'rgba(22,119,255,0.08)' : undefined,
@@ -398,7 +423,7 @@ export function NavigationPage() {
                   </div>
                   {activeCat.sections.some(s => s.group == null) && (
                     <div
-                      onClick={() => setActiveGroupFilter(NO_GROUP_KEY)}
+                      onClick={() => { setActiveGroupFilter(NO_GROUP_KEY); goStep(2) }}
                       style={{
                         padding: '10px 12px', cursor: 'pointer',
                         background: activeGroupFilter === NO_GROUP_KEY ? 'rgba(22,119,255,0.08)' : undefined,
@@ -421,9 +446,9 @@ export function NavigationPage() {
                           background: selected ? 'rgba(22,119,255,0.08)' : undefined,
                           borderLeft: selected ? '3px solid #1677ff' : '3px solid transparent',
                           width: '100%', justifyContent: 'space-between',
-                        }} onClick={() => setActiveGroupFilter(grp.id)}>
+                        }} onClick={() => { setActiveGroupFilter(grp.id); goStep(2) }}>
                           <Space>
-                            <HolderOutlined style={{ color: '#bbb' }} />
+                            {!isMobile && <HolderOutlined style={{ color: '#bbb' }} />}
                             <Avatar size={24} icon={<FolderOpenOutlined />} style={{ background: '#fa8c16' }} />
                             <div>
                               <Text strong>{grp.title}</Text>
@@ -450,7 +475,7 @@ export function NavigationPage() {
           </Col>
 
           {/* ── Col 3: Sections (header banner shows active cat label) ── */}
-          <Col xs={24} md={7}>
+          <Col xs={24} md={7} style={colStyle(2)}>
             <Card
               size="small"
               title={colHeader(
@@ -464,7 +489,7 @@ export function NavigationPage() {
                 }) : undefined,
                 '新建',
               )}
-              bodyStyle={{ padding: 0, maxHeight: 'calc(100vh - 260px)', overflowY: 'auto' }}
+              bodyStyle={{ padding: 0, maxHeight: bodyMaxHeight, overflowY: 'auto' }}
             >
               {!activeCat ? <Empty style={{ padding: 32 }} description="请先选择类目" /> :
                 visibleSections.length === 0 ? <Empty style={{ padding: 32 }} description="暂无分区" /> : (
@@ -476,7 +501,7 @@ export function NavigationPage() {
           </Col>
 
           {/* ── Col 4: Items ── */}
-          <Col xs={24} md={6}>
+          <Col xs={24} md={6} style={colStyle(3)}>
             <Card
               size="small"
               title={colHeader(
@@ -486,7 +511,7 @@ export function NavigationPage() {
                 activeSec ? () => setTarget({ kind: 'item', mode: 'create', sectionId: activeSec.id }) : undefined,
                 '新建',
               )}
-              bodyStyle={{ padding: 0, maxHeight: 'calc(100vh - 260px)', overflowY: 'auto' }}
+              bodyStyle={{ padding: 0, maxHeight: bodyMaxHeight, overflowY: 'auto' }}
             >
               {!activeSec ? <Empty style={{ padding: 32 }} description="请选择分区" /> :
                 activeSec.items.length === 0 ? <Empty style={{ padding: 32 }} description="暂无项" /> : (
@@ -496,7 +521,7 @@ export function NavigationPage() {
                       padding: '10px 12px', width: '100%', justifyContent: 'space-between',
                     }}>
                       <Space>
-                        <HolderOutlined style={{ color: '#bbb' }} />
+                        {!isMobile && <HolderOutlined style={{ color: '#bbb' }} />}
                         <Avatar size={24} icon={<TagsOutlined />} style={{ background: '#fa541c' }} />
                         <div>
                           <Space>

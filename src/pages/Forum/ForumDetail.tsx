@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons'
 import { useParams, useNavigate } from 'react-router-dom'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import type { ForumPostStats } from '../../types'
 import { DailyChart } from '../../components/charts/DailyChart'
 import { MonthlyChart } from '../../components/charts/MonthlyChart'
@@ -26,6 +27,7 @@ const statusLabels: Record<string, string> = {
 }
 
 export function ForumDetailPage() {
+  const isMobile = useIsMobile()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { token } = theme.useToken()
@@ -93,7 +95,7 @@ export function ForumDetailPage() {
               <img
                 src={stats.cover_image}
                 alt=""
-                style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
+                style={{ width: isMobile ? 96 : 140, height: isMobile ? 96 : 140, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
               />
               {isVideo && (
                 <PlayCircleOutlined style={{
@@ -106,7 +108,7 @@ export function ForumDetailPage() {
             </div>
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Space>
+            <Space wrap size={[4, 4]}>
               <Tag color={isVideo ? 'purple' : 'blue'}>{isVideo ? '视频' : '帖子'}</Tag>
               <Tag color={statusColors[stats.status]}>{statusLabels[stats.status] ?? stats.status}</Tag>
               {d.is_sponsored && <Tag color="gold">已推广</Tag>}
@@ -205,8 +207,8 @@ export function ForumDetailPage() {
                   <Image
                     key={idx}
                     src={url}
-                    width={100}
-                    height={100}
+                    width={isMobile ? 84 : 100}
+                    height={isMobile ? 84 : 100}
                     style={{ objectFit: 'cover', borderRadius: 6 }}
                   />
                 ))}

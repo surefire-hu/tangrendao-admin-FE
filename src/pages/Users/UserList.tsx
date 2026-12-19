@@ -245,6 +245,7 @@ export function UserListPage() {
       title: '国家',
       dataIndex: 'country',
       width: 70,
+      responsive: ['md'],
       render: (c: string) => <Text type="secondary">{c}</Text>,
     },
     {
@@ -260,6 +261,7 @@ export function UserListPage() {
       title: '注册时间',
       dataIndex: 'created_at',
       width: 140,
+      responsive: ['md'],
       render: (d: string) => (
         <Tooltip title={dayjs(d).format('YYYY-MM-DD HH:mm')}>
           <Text type="secondary" style={{ fontSize: 12 }}>{dayjs(d).fromNow()}</Text>
@@ -270,6 +272,7 @@ export function UserListPage() {
       title: '最后登录',
       dataIndex: 'last_login',
       width: 140,
+      responsive: ['lg'],
       render: (d: string | null) =>
         d ? (
           <Tooltip title={dayjs(d).format('YYYY-MM-DD HH:mm')}>
@@ -305,7 +308,7 @@ export function UserListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 8 }}>
         <Typography.Title level={4} style={{ margin: 0 }}>用户管理</Typography.Title>
         <Space>
           <Button icon={<RobotOutlined />} onClick={() => { setBulkResult(null); setBulkOpen(true) }}>
@@ -317,7 +320,7 @@ export function UserListPage() {
         </Space>
       </div>
 
-      <Row gutter={16} style={{ marginBottom: 20 }}>
+      <Row gutter={[16, 12]} style={{ marginBottom: 20 }}>
         {([
           { key: 'real',  label: '真实用户',   color: token.colorSuccess },
           { key: 'bot',   label: '机器人 (BOT)', color: token.colorPrimary },
@@ -343,18 +346,21 @@ export function UserListPage() {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
             style={{ width: 260 }}
+            className="admin-full-mobile"
             allowClear
           />
           <Select
             placeholder="筛选角色"
             allowClear
             style={{ width: 160 }}
+            className="admin-full-mobile"
             value={role}
             onChange={(v) => { setRole(v); setPage(1) }}
             options={Object.entries(roleLabels).map(([v, l]) => ({ value: v, label: l }))}
           />
           <Select
             style={{ width: 160 }}
+            className="admin-full-mobile"
             value={botFilter}
             onChange={(v) => { setBotFilter(v); setPage(1) }}
             options={[
@@ -369,6 +375,7 @@ export function UserListPage() {
             allowClear
             showSearch
             style={{ width: 200 }}
+            className="admin-full-mobile"
             value={countryFilter}
             onChange={(v) => { setCountryFilter(v); setPage(1) }}
             optionFilterProp="label"
@@ -385,6 +392,7 @@ export function UserListPage() {
           rowKey="id"
           loading={loading}
           size="small"
+          scroll={{ x: 'max-content' }}
           pagination={{
             current: page,
             pageSize: PAGE_SIZE,
@@ -442,12 +450,12 @@ export function UserListPage() {
           </Form.Item>
 
           <Row gutter={12}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="first_name" label="名">
                 <Input />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="last_name" label="姓">
                 <Input />
               </Form.Item>
@@ -455,14 +463,14 @@ export function UserListPage() {
           </Row>
 
           <Row gutter={12}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="role" label="角色">
                 <Select
                   options={Object.entries(roleLabels).map(([v, l]) => ({ value: v, label: l }))}
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="gender" label="性别">
                 <Select
                   allowClear
@@ -524,7 +532,7 @@ export function UserListPage() {
 
         <Form layout="vertical">
           <Row gutter={12}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="数量">
                 <InputNumber
                   min={1}
@@ -535,7 +543,7 @@ export function UserListPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="国家">
                 <Select
                   showSearch

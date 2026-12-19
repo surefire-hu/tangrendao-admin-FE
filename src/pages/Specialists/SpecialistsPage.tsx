@@ -20,6 +20,7 @@ import {
 import { adminApi } from '../../api/admin'
 import type { AdminUser } from '../../types'
 import { RequestChatDrawer } from '../../components/specialists/RequestChatDrawer'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 dayjs.extend(relativeTime)
 
@@ -103,16 +104,16 @@ function CategoriesTab() {
   }
 
   const columns: ColumnsType<ServiceCategory> = [
-    { title: '排序', dataIndex: 'display_order', width: 70 },
+    { title: '排序', dataIndex: 'display_order', width: 70, responsive: ['md'] },
     { title: '图标', dataIndex: 'icon', width: 70, render: (v: string) => <span style={{ fontSize: 20 }}>{v || '—'}</span> },
-    { title: '代码', dataIndex: 'code', width: 120, render: (v: string) => <Tag>{v}</Tag> },
+    { title: '代码', dataIndex: 'code', width: 120, responsive: ['md'], render: (v: string) => <Tag>{v}</Tag> },
     { title: '名称', dataIndex: 'name_zh', width: 130 },
     {
       title: '价格', dataIndex: 'price_candy', width: 110,
       render: (v: number) => <Tag color="gold">{v} 糖果</Tag>,
     },
     {
-      title: '说明', dataIndex: 'description', ellipsis: true,
+      title: '说明', dataIndex: 'description', ellipsis: true, responsive: ['md'],
       render: (v: string) => <Text type="secondary" style={{ fontSize: 12 }}>{v || '—'}</Text>,
     },
     {
@@ -142,6 +143,7 @@ function CategoriesTab() {
           loading={loading}
           size="small"
           pagination={false}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 
@@ -181,6 +183,7 @@ function CategoriesTab() {
 // ── Specialists tab ────────────────────────────────────────────────────────────
 
 function SpecialistsTab() {
+  const isMobile = useIsMobile()
   const [rows, setRows]       = useState<SpecialistPublic[]>([])
   const [loading, setLoading] = useState(false)
   const [filterCat, setFilterCat] = useState<SpecialistCategoryCode | undefined>(undefined)
@@ -272,7 +275,7 @@ function SpecialistsTab() {
       render: (v: SpecialistCategoryCode | null) =>
         v ? <Tag color="blue">{CATEGORY_OPTIONS.find(o => o.value === v)?.label ?? v}</Tag> : '—',
     },
-    { title: '城市', dataIndex: 'city', width: 100 },
+    { title: '城市', dataIndex: 'city', width: 100, responsive: ['md'] },
     {
       title: '服务国家', dataIndex: 'country', width: 130,
       render: (v: string, r) => (
@@ -285,12 +288,12 @@ function SpecialistsTab() {
         />
       ),
     },
-    { title: '经验', dataIndex: 'years_exp', width: 80, render: (v: number | null) => v ? `${v} 年` : '—' },
+    { title: '经验', dataIndex: 'years_exp', width: 80, responsive: ['md'], render: (v: number | null) => v ? `${v} 年` : '—' },
     {
       title: '评分', dataIndex: 'rating', width: 90,
       render: (v: string | number) => <Tag color="gold">⭐ {v}</Tag>,
     },
-    { title: '接单数', dataIndex: 'total_orders', width: 90 },
+    { title: '接单数', dataIndex: 'total_orders', width: 90, responsive: ['md'] },
     {
       title: '在线', dataIndex: 'is_online', width: 80,
       render: (v: boolean) => v ? <Tag color="green">在线</Tag> : <Tag>离线</Tag>,
@@ -317,7 +320,7 @@ function SpecialistsTab() {
         <Space wrap>
           <Select
             allowClear placeholder="全部分类"
-            style={{ width: 160 }}
+            style={{ width: isMobile ? '100%' : 160 }}
             value={filterCat}
             options={CATEGORY_OPTIONS}
             onChange={(v) => setFilterCat(v as SpecialistCategoryCode | undefined)}
@@ -339,6 +342,7 @@ function SpecialistsTab() {
           loading={loading}
           size="small"
           pagination={{ pageSize: 20 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 
@@ -395,6 +399,7 @@ function SpecialistsTab() {
 // ── Specialist detail drawer ──────────────────────────────────────────────────
 
 function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; onClose: () => void }) {
+  const isMobile = useIsMobile()
   const [loading, setLoading] = useState(false)
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof specialistsApi.getSpecialistDetail>>['data'] | null>(null)
   const [reviews, setReviews] = useState<Awaited<ReturnType<typeof specialistsApi.getSpecialistReviews>>['data']>([])
@@ -421,7 +426,7 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
 
   const reqColumns: ColumnsType<ServiceRequest> = [
     {
-      title: 'ID', dataIndex: 'id', width: 100,
+      title: 'ID', dataIndex: 'id', width: 100, responsive: ['md'],
       render: (v: string) => <Text type="secondary" style={{ fontSize: 11 }}>{v.slice(0, 8)}…</Text>,
     },
     {
@@ -437,7 +442,7 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
       render: (v: number) => <Tag color="gold">{v} 糖果</Tag>,
     },
     {
-      title: '评分', dataIndex: 'rating', width: 80,
+      title: '评分', dataIndex: 'rating', width: 80, responsive: ['md'],
       render: (v: number | null) => v ? <Tag color="gold">⭐ {v}</Tag> : <Text type="secondary">—</Text>,
     },
     {
@@ -461,7 +466,7 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
       open={!!userId}
       title={detail?.profile.full_name || detail?.profile.username || '专家详情'}
       onClose={onClose}
-      width={Math.min(960, typeof window !== 'undefined' ? window.innerWidth - 80 : 960)}
+      width={isMobile ? '100%' : Math.min(960, typeof window !== 'undefined' ? window.innerWidth - 80 : 960)}
       destroyOnClose
     >
       {loading ? (
@@ -477,7 +482,7 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
               label: '统计',
               children: (
                 <Space direction="vertical" size={16} style={{ width: '100%' }}>
-                  <Row gutter={[16, 16]}>
+                  <Row gutter={isMobile ? [8, 8] : [16, 16]}>
                     <Col xs={12} md={6}><Card size="small"><Statistic title="总咨询" value={detail.stats.total} /></Card></Col>
                     <Col xs={12} md={6}><Card size="small"><Statistic title="已完成" value={detail.stats.completed} valueStyle={{ color: '#52c41a' }} /></Card></Col>
                     <Col xs={12} md={6}><Card size="small"><Statistic title="已取消" value={detail.stats.cancelled} valueStyle={{ color: '#999' }} /></Card></Col>
@@ -489,12 +494,12 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
                   </Row>
 
                   <Card size="small" title="资料">
-                    <Descriptions column={2} size="small">
+                    <Descriptions column={{ xs: 1, sm: 2 }} size="small">
                       <Descriptions.Item label="分类">{detail.profile.category}</Descriptions.Item>
                       <Descriptions.Item label="城市">{detail.profile.city || '—'}</Descriptions.Item>
                       <Descriptions.Item label="经验">{detail.profile.years_exp ? `${detail.profile.years_exp} 年` : '—'}</Descriptions.Item>
                       <Descriptions.Item label="在线">{detail.profile.is_online ? '在线' : '离线'}</Descriptions.Item>
-                      <Descriptions.Item label="简介" span={2}>{detail.profile.bio || '—'}</Descriptions.Item>
+                      <Descriptions.Item label="简介" span="filled">{detail.profile.bio || '—'}</Descriptions.Item>
                     </Descriptions>
                   </Card>
 
@@ -505,6 +510,7 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
                       dataSource={detail.recent_requests}
                       size="small"
                       pagination={{ pageSize: 10 }}
+                      scroll={{ x: 'max-content' }}
                     />
                   </Card>
                 </Space>
@@ -554,6 +560,7 @@ function SpecialistDetailDrawer({ userId, onClose }: { userId: string | null; on
 // ── Requests monitor tab ───────────────────────────────────────────────────────
 
 function RequestsTab() {
+  const isMobile = useIsMobile()
   const [rows, setRows]       = useState<ServiceRequest[]>([])
   const [loading, setLoading] = useState(false)
   const [statusFilter, setStatusFilter] = useState<ServiceRequestStatus | undefined>()
@@ -578,11 +585,11 @@ function RequestsTab() {
 
   const columns: ColumnsType<ServiceRequest> = [
     {
-      title: 'ID', dataIndex: 'id', width: 100,
+      title: 'ID', dataIndex: 'id', width: 100, responsive: ['md'],
       render: (v: string) => <Text type="secondary" style={{ fontSize: 11 }}>{v.slice(0, 8)}…</Text>,
     },
     {
-      title: '用户', dataIndex: 'user', width: 120,
+      title: '用户', dataIndex: 'user', width: 120, responsive: ['md'],
       render: (v: string) => <Text style={{ fontSize: 12 }}>{v.slice(0, 8)}…</Text>,
     },
     {
@@ -608,11 +615,11 @@ function RequestsTab() {
       ),
     },
     {
-      title: '换专家', dataIndex: 'swaps_count', width: 80,
+      title: '换专家', dataIndex: 'swaps_count', width: 80, responsive: ['md'],
       render: (v: number) => v > 0 ? <Tag>{v} 次</Tag> : <Text type="secondary">—</Text>,
     },
     {
-      title: '评分', dataIndex: 'rating', width: 80,
+      title: '评分', dataIndex: 'rating', width: 80, responsive: ['md'],
       render: (v: number | null) => v ? <Tag color="gold">⭐ {v}</Tag> : <Text type="secondary">—</Text>,
     },
     {
@@ -639,7 +646,7 @@ function RequestsTab() {
         <Space wrap>
           <Select
             allowClear placeholder="全部状态"
-            style={{ width: 140 }}
+            style={{ width: isMobile ? '100%' : 140 }}
             value={statusFilter}
             options={[
               { value: 'searching', label: '匹配中' },
@@ -652,7 +659,7 @@ function RequestsTab() {
           />
           <Select
             allowClear placeholder="全部分类"
-            style={{ width: 160 }}
+            style={{ width: isMobile ? '100%' : 160 }}
             value={catFilter}
             options={CATEGORY_OPTIONS}
             onChange={(v) => setCatFilter(v as SpecialistCategoryCode | undefined)}
@@ -669,6 +676,7 @@ function RequestsTab() {
           loading={loading}
           size="small"
           pagination={{ pageSize: 20 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 

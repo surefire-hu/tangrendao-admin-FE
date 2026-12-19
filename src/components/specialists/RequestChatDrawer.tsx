@@ -4,6 +4,7 @@ import { FilePdfOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 
 import { specialistsApi, type ServiceRequestStatus } from '../../api/specialists'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const STATUS_LABEL: Record<ServiceRequestStatus, { color: string; text: string }> = {
   searching: { color: 'processing', text: '匹配中' },
@@ -16,6 +17,7 @@ const STATUS_LABEL: Record<ServiceRequestStatus, { color: string; text: string }
 // Read-only chat transcript viewer for a service request — shared by the
 // specialist requests monitor and the refund-request review page.
 export function RequestChatDrawer({ requestId, onClose }: { requestId: string | null; onClose: () => void }) {
+  const isMobile = useIsMobile()
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<Awaited<ReturnType<typeof specialistsApi.getRequestMessages>>['data'] | null>(null)
 
@@ -38,7 +40,7 @@ export function RequestChatDrawer({ requestId, onClose }: { requestId: string | 
       open={!!requestId}
       title="聊天记录"
       onClose={onClose}
-      width={Math.min(560, typeof window !== 'undefined' ? window.innerWidth - 60 : 560)}
+      width={isMobile ? '100%' : Math.min(560, typeof window !== 'undefined' ? window.innerWidth - 60 : 560)}
       destroyOnClose
     >
       {loading ? (
@@ -48,7 +50,7 @@ export function RequestChatDrawer({ requestId, onClose }: { requestId: string | 
       ) : (
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
           <Card size="small">
-            <Descriptions column={2} size="small">
+            <Descriptions column={{ xs: 1, sm: 2 }} size="small">
               <Descriptions.Item label="状态"><Tag color={STATUS_LABEL[data.request.status].color}>{STATUS_LABEL[data.request.status].text}</Tag></Descriptions.Item>
               <Descriptions.Item label="分类">{data.request.category.name_zh}</Descriptions.Item>
               <Descriptions.Item label="糖果">{data.request.candy_spent} 糖果 {data.request.refunded ? <Tag color="green">已退</Tag> : null}</Descriptions.Item>

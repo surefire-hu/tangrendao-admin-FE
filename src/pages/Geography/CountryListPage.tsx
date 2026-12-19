@@ -4,7 +4,7 @@ import {
   Select, Space, Switch, Table, Tag, Tooltip, Typography, message,
 } from 'antd'
 import {
-  EditOutlined, EnvironmentOutlined,
+  DeleteOutlined, EditOutlined, EnvironmentOutlined,
   PlusOutlined, ReloadOutlined, RobotOutlined, ThunderboltOutlined,
   TranslationOutlined,
 } from '@ant-design/icons'
@@ -14,6 +14,7 @@ import {
   geographyApi, type AdminCountry, type CountryPayload,
   type ImportResult, type ProvinceOption, type TranslateResponse,
 } from '../../api/geography'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const { Title, Text } = Typography
 
@@ -31,6 +32,7 @@ const ADMIN_LEVEL_OPTIONS = [
 ]
 
 export function CountryListPage() {
+  const isMobile = useIsMobile()
   const [rows, setRows]       = useState<AdminCountry[]>([])
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState<AdminCountry | null>(null)
@@ -264,14 +266,14 @@ export function CountryListPage() {
           />
           <Text strong>{row.code}</Text>
           <Text type="secondary">{row.name_zh}</Text>
-          <Text type="secondary" style={{ fontSize: 12 }}>· {row.name}</Text>
+          {!isMobile && <Text type="secondary" style={{ fontSize: 12 }}>· {row.name}</Text>}
         </Space>
       ),
     },
-    { title: '区号', dataIndex: 'phone_prefix', width: 90 },
-    { title: '货币', dataIndex: 'currency',     width: 80 },
+    { title: '区号', dataIndex: 'phone_prefix', width: 90, responsive: ['md'] },
+    { title: '货币', dataIndex: 'currency',     width: 80, responsive: ['md'] },
     {
-      title: 'CAP 示例', key: 'postal',
+      title: 'CAP 示例', key: 'postal', responsive: ['md'],
       render: (_, row) => (
         <Space size={4} direction="vertical" style={{ lineHeight: 1.2 }}>
           <Text>{row.postal_example || '—'}</Text>
@@ -309,7 +311,7 @@ export function CountryListPage() {
       ),
     },
     {
-      title: '爆火', dataIndex: 'is_hot', width: 80,
+      title: '爆火', dataIndex: 'is_hot', width: 80, responsive: ['md'],
       render: (v: boolean, row) => (
         <Switch
           size="small"
@@ -331,7 +333,7 @@ export function CountryListPage() {
           <span>省份级别 <RobotOutlined style={{ fontSize: 11, opacity: 0.6 }} /></span>
         </Tooltip>
       ),
-      key: 'province_admin_level', width: 130,
+      key: 'province_admin_level', width: 130, responsive: ['md'],
       render: (_, row) => (
         <Select
           size="small"
@@ -355,7 +357,7 @@ export function CountryListPage() {
       ),
     },
     {
-      title: '默认省份', key: 'default_provinces', width: 110,
+      title: '默认省份', key: 'default_provinces', width: 110, responsive: ['md'],
       render: (_, row) => {
         const n = row.default_provinces?.length ?? 0
         return n > 0
@@ -364,9 +366,9 @@ export function CountryListPage() {
       },
     },
     {
-      title: '操作', key: 'actions', width: 500, fixed: 'right' as const,
+      title: '操作', key: 'actions', width: isMobile ? 132 : 500, fixed: isMobile ? undefined : 'right' as const,
       render: (_, row) => (
-        <Space wrap>
+        <Space wrap size={isMobile ? 6 : 8}>
           <Tooltip title="一键完成：AI 自动识别省份级别 → 下载邮编 → 翻译省份（中文）。重复的省份名只翻译一次以节省 token。">
             <Popconfirm
               title="智能导入？"
@@ -382,7 +384,7 @@ export function CountryListPage() {
                 icon={<ThunderboltOutlined />}
                 loading={importing === row.code}
               >
-                智能导入
+                {!isMobile && '智能导入'}
               </Button>
             </Popconfirm>
           </Tooltip>
@@ -400,21 +402,21 @@ export function CountryListPage() {
                 loading={translating === row.code}
                 disabled={row.postal_count === 0}
               >
-                重译省份
+                {!isMobile && '重译省份'}
               </Button>
             </Popconfirm>
           </Tooltip>
-          <Button size="small" icon={<EnvironmentOutlined />} onClick={() => openProvinces(row)}>
-            默认省份
+          <Button size="small" icon={<EnvironmentOutlined />} onClick={() => openProvinces(row)} title="默认省份">
+            {!isMobile && '默认省份'}
           </Button>
-          <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>编辑</Button>
+          <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)} title="编辑">{!isMobile && '编辑'}</Button>
           <Popconfirm
             title="删除该国？"
             description={`将一并删除 ${row.postal_count} 条邮编数据。`}
             okText="删除" cancelText="取消" okButtonProps={{ danger: true }}
             onConfirm={() => remove(row)}
           >
-            <Button size="small" danger>删除</Button>
+            <Button size="small" danger icon={isMobile ? <DeleteOutlined /> : undefined} title="删除">{!isMobile && '删除'}</Button>
           </Popconfirm>
         </Space>
       ),
@@ -423,7 +425,7 @@ export function CountryListPage() {
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <Title level={4} style={{ margin: 0 }}>国家与邮政编码</Title>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={load}>刷新</Button>
@@ -446,7 +448,7 @@ export function CountryListPage() {
           columns={columns}
           pagination={false}
           size="small"
-          scroll={{ x: 1300 }}
+          scroll={{ x: isMobile ? 'max-content' : 1300 }}
         />
       </Card>
 
@@ -481,7 +483,7 @@ export function CountryListPage() {
             <Input placeholder="意大利, 法国, …" />
           </Form.Item>
 
-          <Space style={{ width: '100%' }} size="middle">
+          <Space wrap style={{ width: '100%' }} size="middle">
             <Form.Item label="电话区号" name="phone_prefix" style={{ flex: 1 }}>
               <Input placeholder="+39" />
             </Form.Item>
@@ -514,7 +516,7 @@ export function CountryListPage() {
             <Select options={ADMIN_LEVEL_OPTIONS} />
           </Form.Item>
 
-          <Space style={{ width: '100%' }} size="middle">
+          <Space wrap style={{ width: '100%' }} size="middle">
             <Form.Item label="启用" name="is_active" valuePropName="checked" style={{ flex: 1 }}>
               <Switch />
             </Form.Item>
@@ -654,13 +656,13 @@ export function CountryListPage() {
                   padding: '6px 10px', background: '#fafafa', borderRadius: 4,
                 }}
               >
-                <Text strong style={{ flex: 1 }}>
+                <Text strong style={{ flex: 1, minWidth: 0 }}>
                   {idx + 1}. {name}
                   {zh && <Text type="secondary" style={{ marginLeft: 8 }}>· {zh}</Text>}
                 </Text>
                 <Button size="small" disabled={idx === 0} onClick={() => moveProvince(idx, -1)}>↑</Button>
                 <Button size="small" disabled={idx === provinceDraft.length - 1} onClick={() => moveProvince(idx, 1)}>↓</Button>
-                <Button size="small" danger onClick={() => removeProvinceFromDraft(name)}>删除</Button>
+                <Button size="small" danger icon={isMobile ? <DeleteOutlined /> : undefined} onClick={() => removeProvinceFromDraft(name)}>{!isMobile && '删除'}</Button>
               </div>
             )
           })}

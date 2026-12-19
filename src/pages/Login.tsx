@@ -33,12 +33,14 @@ export function LoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: 16,
+        boxSizing: 'border-box',
         background: `linear-gradient(135deg, ${token.colorPrimaryBg} 0%, ${token.colorBgLayout} 100%)`,
       }}
     >
       <Card
-        style={{ width: 400, boxShadow: token.boxShadowSecondary }}
-        styles={{ body: { padding: 40 } }}
+        style={{ width: '100%', maxWidth: 400, boxShadow: token.boxShadowSecondary }}
+        styles={{ body: { padding: 'clamp(20px, 8vw, 40px)' } }}
       >
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Title level={3} style={{ marginBottom: 4 }}>

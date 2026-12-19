@@ -5,6 +5,7 @@ import { Table, Button, Space, Typography, message, Tag, Modal, Form, Input, Too
 import { EditOutlined, ReloadOutlined, CheckOutlined } from '@ant-design/icons'
 import { adminApi } from '../../api/admin'
 import type { PatenteReportedQuestion } from '../../types'
+import type { Breakpoint } from 'antd/es/_util/responsiveObserver'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -63,7 +64,7 @@ export function PatenteReportsPage() {
     {
       title: '题目',
       render: (_: unknown, q: PatenteReportedQuestion) => (
-        <Space direction="vertical" size={4}>
+        <Space direction="vertical" size={4} style={{ maxWidth: 'max(240px, 60vw)' }}>
           <Text>{q.text_it}</Text>
           <Text type={q.text_zh ? undefined : 'secondary'}>{q.text_zh || '（中文还没生成）'}</Text>
           <Space size={6} wrap>
@@ -77,6 +78,7 @@ export function PatenteReportsPage() {
     {
       title: 'AI 解析',
       width: 320,
+      responsive: ['md'] as Breakpoint[],
       render: (_: unknown, q: PatenteReportedQuestion) => (
         <Text style={{ fontSize: 13 }} type={q.explanation_zh ? undefined : 'secondary'}>{q.explanation_zh || '—'}</Text>
       ),

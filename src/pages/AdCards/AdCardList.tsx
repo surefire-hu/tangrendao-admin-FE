@@ -7,6 +7,7 @@ import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { adminApi } from '../../api/admin'
 import type { AdCard } from '../../types'
+import type { Breakpoint } from 'antd/es/_util/responsiveObserver'
 
 const { Title, Text } = Typography
 
@@ -66,6 +67,7 @@ export function AdCardListPage() {
     {
       title: '标签',
       dataIndex: 'tags',
+      responsive: ['md'] as Breakpoint[],
       render: (tags: string[]) => (
         <Space wrap size={4}>
           {(tags || []).map(t => <Tag key={t}>{t}</Tag>)}
@@ -74,6 +76,7 @@ export function AdCardListPage() {
     },
     {
       title: '关联内容',
+      responsive: ['md'] as Breakpoint[],
       render: (_: unknown, r: AdCard) => r.linked_content_type
         ? <Tag color="blue">{r.linked_content_type} · {r.linked_content_id.slice(0, 8)}…</Tag>
         : <span style={{ color: '#aaa' }}>外部链接</span>,
@@ -82,24 +85,28 @@ export function AdCardListPage() {
       title: '国家',
       dataIndex: 'country',
       width: 72,
+      responsive: ['md'] as Breakpoint[],
       render: (c: string) => <Tag>{c}</Tag>,
     },
     {
       title: '优先级',
       dataIndex: 'priority',
       width: 72,
+      responsive: ['md'] as Breakpoint[],
       sorter: (a: AdCard, b: AdCard) => b.priority - a.priority,
     },
     {
       title: '曝光量',
       dataIndex: 'impressions',
       width: 90,
+      responsive: ['md'] as Breakpoint[],
       render: (v: number) => v.toLocaleString(),
     },
     {
       title: '点击量',
       dataIndex: 'clicks',
       width: 80,
+      responsive: ['md'] as Breakpoint[],
       render: (v: number) => v.toLocaleString(),
     },
     {
@@ -137,12 +144,12 @@ export function AdCardListPage() {
 
   return (
     <div>
-      <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
+      <div className="admin-page-toolbar">
         <Title level={4} style={{ margin: 0 }}>卡片广告管理</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/adcards/create')}>
           新建卡片广告
         </Button>
-      </Space>
+      </div>
 
       <Table
         rowKey="id"

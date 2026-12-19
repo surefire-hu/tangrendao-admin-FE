@@ -139,7 +139,7 @@ export function CosmeticFormPage() {
             </Text>
 
             {previewUrl && (
-              <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
                 <div style={{ position: 'relative', width: FRAME_PREVIEW_BOX, height: FRAME_PREVIEW_BOX, flexShrink: 0 }}>
                   <div
                     style={{
@@ -178,7 +178,7 @@ export function CosmeticFormPage() {
 
           {!isEventOnly && (
             <Row gutter={16}>
-              <Col span={isRental ? 12 : 24}>
+              <Col xs={24} sm={isRental ? 12 : 24}>
                 <Form.Item
                   name="price"
                   label={`价格（${acquireType?.includes('candy') ? '糖果' : '金币'}）`}
@@ -188,7 +188,7 @@ export function CosmeticFormPage() {
                 </Form.Item>
               </Col>
               {isRental && (
-                <Col span={12}>
+                <Col xs={24} sm={12}>
                   <Form.Item name="rent_days" label="租用天数" rules={[{ required: true, message: '请填写租用天数' }]}>
                     <InputNumber style={{ width: '100%' }} min={1} />
                   </Form.Item>
@@ -206,12 +206,12 @@ export function CosmeticFormPage() {
           )}
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="sort_order" label="排序（越小越靠前）">
                 <InputNumber style={{ width: '100%' }} min={0} />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="is_active" label="上架" valuePropName="checked">
                 <Switch />
               </Form.Item>

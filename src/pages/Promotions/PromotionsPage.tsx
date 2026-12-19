@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../../api/client'
+import type { Breakpoint } from 'antd/es/_util/responsiveObserver'
 
 const { Text } = Typography
 
@@ -175,6 +176,7 @@ export function PromotionsPage() {
       title: '区域',
       dataIndex: 'area',
       width: 90,
+      responsive: ['md'] as Breakpoint[],
       render: (v: string) => <Tag>{AREA_LABELS[v] ?? v}</Tag>,
     },
     {
@@ -191,6 +193,7 @@ export function PromotionsPage() {
     {
       title: '期间',
       width: 180,
+      responsive: ['md'] as Breakpoint[],
       render: (_: unknown, p: AdminPromotion) => {
         if (!p.starts_at || !p.ends_at) return '—'
         const s = new Date(p.starts_at).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
@@ -215,6 +218,7 @@ export function PromotionsPage() {
       title: '时间',
       dataIndex: 'created_at',
       width: 140,
+      responsive: ['md'] as Breakpoint[],
       render: (v: string) => new Date(v).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' }),
     },
     {

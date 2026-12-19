@@ -30,7 +30,7 @@ export function CircleCoverPicker({ currentUrl, file, onChange }: Props) {
       <div
         onClick={() => inputRef.current?.click()}
         style={{
-          width: 240, height: 150, borderRadius: 12, overflow: 'hidden', cursor: 'pointer',
+          width: 240, maxWidth: '100%', aspectRatio: '16 / 10', borderRadius: 12, overflow: 'hidden', cursor: 'pointer',
           background: '#F3DEDA', display: 'flex', alignItems: 'center', justifyContent: 'center',
           border: '1px dashed #d9a3b0',
         }}
@@ -39,7 +39,7 @@ export function CircleCoverPicker({ currentUrl, file, onChange }: Props) {
           ? <img src={shown} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           : <PictureOutlined style={{ fontSize: 32, color: '#B84C6B' }} />}
       </div>
-      <Space>
+      <Space wrap>
         <Button size="small" onClick={() => inputRef.current?.click()}>{shown ? '更换封面' : '上传封面'}</Button>
         <Text type="secondary" style={{ fontSize: 12 }}>建议横图 16:10，JPG / PNG / WebP</Text>
       </Space>

@@ -6,6 +6,7 @@ import { Alert, Button, Drawer, Form, Input, InputNumber, Modal, Space, Table, T
 import { CheckOutlined, EditOutlined, RobotOutlined, UndoOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { apiClient } from '../../api/client'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const { Text } = Typography
 
@@ -52,11 +53,11 @@ function Misses() {
     <>
       <Alert type="info" showIcon style={{ marginBottom: 12 }}
         message="用户在寻根里搜过、但还没有资料的姓。先补找的人多的；补好的姓发布后会自动从这里消失。不是真姓（打错字、名字）的可以忽略。" />
-      <Table rowKey="id" loading={loading} dataSource={rows} size="middle" pagination={{ pageSize: 50 }} columns={[
+      <Table rowKey="id" loading={loading} dataSource={rows} size="middle" pagination={{ pageSize: 50 }} scroll={{ x: 'max-content' }} columns={[
         { title: '姓', dataIndex: 'name', width: 90, render: (n: string) => <Typography.Text strong style={{ fontSize: 18 }}>{n}</Typography.Text> },
         { title: '多少人找过', dataIndex: 'users', width: 120 },
-        { title: '搜了几次', dataIndex: 'count', width: 110 },
-        { title: '最近一次', dataIndex: 'last_seen', render: (d: string) => new Date(d).toLocaleString('zh-CN') },
+        { title: '搜了几次', dataIndex: 'count', width: 110, responsive: ['sm'] },
+        { title: '最近一次', dataIndex: 'last_seen', responsive: ['md'], render: (d: string) => new Date(d).toLocaleString('zh-CN') },
         { title: '', width: 90, render: (_: unknown, r: Miss) => <Button size="small" onClick={() => dismiss(r.name)}>忽略</Button> },
       ]} />
     </>
@@ -64,6 +65,7 @@ function Misses() {
 }
 
 export function XungenPage() {
+  const isMobile = useIsMobile()
   const [tab, setTab] = useState<Kind | 'misses'>('surnames')
   const kind: Kind = tab === 'misses' ? 'surnames' : tab
   const setKind = (k: string) => setTab(k as Kind | 'misses')
@@ -147,28 +149,28 @@ export function XungenPage() {
       render: (s: string) => s === 'published' ? <Tag color="green">已发布</Tag> : <Tag color="orange">待审核</Tag> },
     { title: kind === 'surnames' ? '郡望 / 堂号' : '内容', render: (_: unknown, r: Row) => kind === 'surnames'
         ? <Text>{[r.junwang, r.tanghao].filter(Boolean).join(' · ') || '—'}</Text>
-        : <Text type="secondary" ellipsis style={{ maxWidth: 420 }}>{r.story || '—'}</Text> },
-    ...(kind === 'surnames' ? [{ title: '排名', dataIndex: 'rank', width: 70, render: (r: number | null) => r ? `第 ${r}` : '—' }] : []),
-    ...(kind === 'surnames' ? [{ title: '分布图', width: 90,
+        : <Text type="secondary" ellipsis style={{ maxWidth: isMobile ? 180 : 420 }}>{r.story || '—'}</Text> },
+    ...(kind === 'surnames' ? [{ title: '排名', dataIndex: 'rank', width: 70, responsive: ['md' as const], render: (r: number | null) => r ? `第 ${r}` : '—' }] : []),
+    ...(kind === 'surnames' ? [{ title: '分布图', width: 90, responsive: ['md' as const],
       render: (_: unknown, r: Row) => r.distribution && Object.keys(r.distribution).length ? <Tag color="blue">有数据</Tag> : <Text type="secondary">—</Text> }] : []),
-    { title: 'AI 的疑问', dataIndex: 'ai_note', width: 260, render: (t: string) => t ? <Text type="warning" ellipsis style={{ maxWidth: 240 }}>{t}</Text> : null },
-    { title: '更新', dataIndex: 'updated_at', width: 110, render: (d: string) => dayjs(d).format('MM-DD HH:mm') },
+    { title: 'AI 的疑问', dataIndex: 'ai_note', width: 260, responsive: ['md' as const], render: (t: string) => t ? <Text type="warning" ellipsis style={{ maxWidth: 240 }}>{t}</Text> : null },
+    { title: '更新', dataIndex: 'updated_at', width: 110, responsive: ['md' as const], render: (d: string) => dayjs(d).format('MM-DD HH:mm') },
     { title: '', width: 80, render: (_: unknown, r: Row) => <Button size="small" icon={<EditOutlined />} onClick={() => open(r)}>审核</Button> },
   ]
 
   return (
     <div>
-      <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
+      <Space wrap style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
         <Tabs activeKey={tab} onChange={setKind} items={[{ key: 'surnames', label: '姓氏' }, { key: 'hometowns', label: '侨乡' }, { key: 'misses', label: '用户在找的姓' }]} />
         {tab !== 'misses' && <Button type="primary" icon={<RobotOutlined />} onClick={() => setDraftOpen(true)}>AI 起草</Button>}
       </Space>
       {tab === 'misses' ? <Misses /> : <>
       <Alert type="info" showIcon style={{ marginBottom: 12 }}
         message="AI 写的是草稿：核对事实（起源、郡望、名人、侨史）后再发布。已发布的内容 AI 不会再改。分布图只能填有出处的真实数据。" />
-      <Table rowKey="id" loading={loading} dataSource={rows} columns={columns} pagination={{ pageSize: 50 }} size="middle" />
+      <Table rowKey="id" loading={loading} dataSource={rows} columns={columns} pagination={{ pageSize: 50 }} size="middle" scroll={{ x: 'max-content' }} />
       </>}
 
-      <Drawer open={!!editing} width={640} onClose={() => setEditing(null)}
+      <Drawer open={!!editing} width={isMobile ? '100%' : 640} onClose={() => setEditing(null)}
         title={editing ? `${editing.name} ${editing.status === 'published' ? '（已发布）' : '（待审核）'}` : ''}
         extra={editing && (
           <Space>
@@ -182,7 +184,7 @@ export function XungenPage() {
         <Form form={form} layout="vertical">
           {kind === 'surnames' ? (
             <>
-              <Space style={{ width: '100%' }} align="start">
+              <Space wrap style={{ width: '100%' }} align="start">
                 <Form.Item name="pinyin" label="拼音"><Input style={{ width: 140 }} /></Form.Item>
                 <Form.Item name="junwang" label="郡望"><Input style={{ width: 200 }} /></Form.Item>
                 <Form.Item name="tanghao" label="堂号"><Input style={{ width: 200 }} /></Form.Item>
@@ -194,14 +196,14 @@ export function XungenPage() {
                 <Input.TextArea autoSize={{ minRows: 2, maxRows: 6 }} placeholder="只填有出处的真实数据" />
               </Form.Item>
               <Form.Item name="distribution_source" label="分布数据来源（有分布数据时必填，显示在图下方）"><Input /></Form.Item>
-              <Space align="start">
+              <Space wrap align="start">
                 <Form.Item name="rank" label="全国排名（第几大姓）"><InputNumber min={1} max={9999} style={{ width: 120 }} /></Form.Item>
-                <Form.Item name="rank_source" label="排名来源（有排名时必填）"><Input style={{ width: 380 }} /></Form.Item>
+                <Form.Item name="rank_source" label="排名来源（有排名时必填）"><Input style={{ width: 380, maxWidth: 'calc(100vw - 40px)' }} /></Form.Item>
               </Space>
             </>
           ) : (
             <>
-              <Space style={{ width: '100%' }} align="start">
+              <Space wrap style={{ width: '100%' }} align="start">
                 <Form.Item name="name" label="名称"><Input style={{ width: 140 }} /></Form.Item>
                 <Form.Item name="province" label="省份"><Input style={{ width: 120 }} /></Form.Item>
                 <Form.Item name="order" label="排序（小的在前）"><InputNumber min={0} style={{ width: 120 }} /></Form.Item>
@@ -223,7 +225,7 @@ export function XungenPage() {
               <Input placeholder="陈 林 王 周 吴" />
             </Form.Item>
           ) : (
-            <Space align="start">
+            <Space wrap align="start">
               <Form.Item name="name" label="名称"><Input placeholder="青田" style={{ width: 120 }} /></Form.Item>
               <Form.Item name="province" label="省份"><Input placeholder="浙江" style={{ width: 100 }} /></Form.Item>
               <Form.Item name="slug" label="英文标识"><Input placeholder="qingtian" style={{ width: 140 }} /></Form.Item>

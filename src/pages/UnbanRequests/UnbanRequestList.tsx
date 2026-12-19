@@ -104,6 +104,7 @@ export function UnbanRequestListPage() {
     {
       title: '封禁原因',
       dataIndex: 'user',
+      responsive: ['md'],
       render: (_, r) => (
         <Tooltip title={r.user.ban_reason}>
           <Paragraph style={{ marginBottom: 0, maxWidth: 240 }} ellipsis={{ rows: 2 }}>
@@ -116,7 +117,7 @@ export function UnbanRequestListPage() {
       title: '申诉理由',
       dataIndex: 'message',
       render: (msg: string) => (
-        <Paragraph style={{ marginBottom: 0, maxWidth: 320 }} ellipsis={{ rows: 3, expandable: true }}>
+        <Paragraph style={{ marginBottom: 0, maxWidth: 320, minWidth: 160 }} ellipsis={{ rows: 3, expandable: true }}>
           {msg}
         </Paragraph>
       ),
@@ -124,6 +125,7 @@ export function UnbanRequestListPage() {
     {
       title: '联系邮箱',
       dataIndex: 'contact_email',
+      responsive: ['md'],
       width: 200,
       render: (e: string) => (
         <Space size={4}><MailOutlined /><Text copyable style={{ fontSize: 12 }}>{e}</Text></Space>
@@ -132,6 +134,7 @@ export function UnbanRequestListPage() {
     {
       title: '提交时间',
       dataIndex: 'created_at',
+      responsive: ['md'],
       width: 130,
       render: (t: string) => <Text style={{ fontSize: 12 }}>{dayjs(t).format('YYYY-MM-DD HH:mm')}</Text>,
     },
@@ -161,7 +164,7 @@ export function UnbanRequestListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         <Title level={4} style={{ margin: 0 }}>解封申诉</Title>
         <Space>
           <Select
@@ -185,6 +188,7 @@ export function UnbanRequestListPage() {
           loading={loading}
           dataSource={items}
           columns={columns}
+          scroll={{ x: 'max-content' }}
           pagination={{
             current: page,
             pageSize: PAGE_SIZE,

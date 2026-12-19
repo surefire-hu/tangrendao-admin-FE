@@ -211,7 +211,7 @@ export function UserDetailPage() {
         返回列表
       </Button>
 
-      <Row gutter={24}>
+      <Row gutter={[24, 16]}>
         {/* ── 用户信息 ──────────────────────────────────────────────── */}
         <Col xs={24} md={8}>
           <Card>

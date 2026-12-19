@@ -1,0 +1,71 @@
+/*
+ * Global phone fixes for the admin (< 768px). They apply to every page, so
+ * page code only needs to handle what CSS can't (see hooks/useIsMobile.ts).
+ */
+@media (max-width: 767px) {
+  /* Tables: never squash columns into one-char-wide stacks — scroll sideways. */
+  .ant-table-wrapper .ant-table-content,
+  .ant-table-wrapper .ant-table-body { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  .ant-table-wrapper .ant-table table { min-width: max-content; }
+  .ant-table-wrapper .ant-table-cell { padding: 8px 8px !important; }
+  .ant-table-wrapper .ant-pagination { flex-wrap: wrap; row-gap: 8px; justify-content: center; }
+  .ant-table-wrapper .ant-pagination-options { display: none; }
+
+  /* Modals: (almost) full width, start near the top so the keyboard fits. */
+  .ant-modal { max-width: calc(100vw - 16px) !important; margin: 0 auto; top: 8px; padding-bottom: 8px; }
+  .ant-modal .ant-modal-content { padding: 16px 14px; }
+  .ant-modal .ant-modal-body { max-height: calc(100vh - 150px); overflow-y: auto; }
+
+  /* Drawers opened from the right/left: never wider than the screen. */
+  .ant-drawer-right > .ant-drawer-content-wrapper,
+  .ant-drawer-left > .ant-drawer-content-wrapper { max-width: 100vw; }
+  .ant-drawer .ant-drawer-body { padding: 14px; }
+
+  /* Horizontal forms: label above the field instead of a cramped column. */
+  .ant-form-horizontal .ant-form-item .ant-form-item-row { flex-direction: column; align-items: stretch; }
+  .ant-form-horizontal .ant-form-item .ant-form-item-label { text-align: left; padding-bottom: 4px; flex: none !important; max-width: 100% !important; }
+  .ant-form-horizontal .ant-form-item .ant-form-item-control { flex: none !important; max-width: 100% !important; }
+  .ant-form-horizontal .ant-form-item .ant-form-item-label > label { height: auto; }
+  /* Inline forms (filter bars): one field per row. */
+  .ant-form-inline { flex-direction: column; gap: 8px; }
+  .ant-form-inline .ant-form-item { margin-inline-end: 0; width: 100%; }
+
+  /* Cards and descriptions: tighter padding, values wrap. */
+  .ant-card .ant-card-body { padding: 12px; }
+  .ant-card .ant-card-head { padding: 0 12px; min-height: 44px; }
+  .ant-card .ant-card-head-wrapper { flex-wrap: wrap; }
+  .ant-card .ant-card-extra { margin-inline-start: 0; padding-bottom: 8px; }
+  .ant-descriptions .ant-descriptions-item-label,
+  .ant-descriptions .ant-descriptions-item-content { padding: 8px 10px !important; word-break: break-word; }
+
+  /* Tabs: scroll the tab bar instead of hiding tabs behind "…". */
+  .ant-tabs-nav { margin-bottom: 10px !important; }
+
+  /* Toolbars built with Space: allow wrapping. */
+  .ant-space:not(.ant-space-vertical) { flex-wrap: wrap; }
+  .ant-typography h3, h3.ant-typography { font-size: 18px; }
+  .ant-typography h4, h4.ant-typography { font-size: 16px; }
+
+  /* Date range pickers: the two-panel popup doesn't fit — stack it. */
+  .ant-picker-dropdown .ant-picker-panels { flex-direction: column; }
+  .ant-picker-range { width: 100%; }
+
+  /* Images inside tables shouldn't blow the row height. */
+  .ant-table-cell .ant-image img { max-width: 64px; height: auto; }
+}
+
+/* Utility classes for pages. */
+.admin-page-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+@media (max-width: 767px) {
+  .admin-hide-mobile { display: none !important; }
+  .admin-full-mobile { width: 100% !important; }
+}
+@media (min-width: 768px) {
+  .admin-only-mobile { display: none !important; }
+}
+
+/* Pages pass scroll={{ x: 'max-content' }} so phones scroll sideways; on
+   desktop keep the old behaviour (table fills the card, long text wraps). */
+@media (min-width: 768px) {
+  .ant-table-wrapper .ant-table table[style*="max-content"] { width: 100% !important; }
+}

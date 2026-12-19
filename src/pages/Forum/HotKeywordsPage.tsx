@@ -8,6 +8,7 @@ import type { ColumnsType } from 'antd/es/table'
 
 import { forumApi, type ForumHotKeyword, type ForumHotKeywordPayload } from '../../api/forum'
 import { geographyApi, type AdminCountry } from '../../api/geography'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const { Title, Text } = Typography
 
@@ -19,6 +20,7 @@ const EMPTY_FORM: ForumHotKeywordPayload = {
 }
 
 export function HotKeywordsPage() {
+  const isMobile = useIsMobile()
   const [rows, setRows] = useState<ForumHotKeyword[]>([])
   const [countries, setCountries] = useState<AdminCountry[]>([])
   const [filterCountry, setFilterCountry] = useState<string | undefined>(undefined)
@@ -131,10 +133,10 @@ export function HotKeywordsPage() {
       ),
     },
     {
-      title: '操作', key: 'actions', width: 200, fixed: 'right' as const,
+      title: '操作', key: 'actions', width: isMobile ? 120 : 200, fixed: isMobile ? undefined : 'right' as const,
       render: (_, row) => (
         <Space>
-          <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>编辑</Button>
+          <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(row)}>{isMobile ? null : '编辑'}</Button>
           <Popconfirm
             title="删除该关键词？"
             okText="删除" cancelText="取消" okButtonProps={{ danger: true }}
@@ -149,13 +151,13 @@ export function HotKeywordsPage() {
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="admin-page-toolbar" style={{ marginBottom: 0 }}>
         <Title level={4} style={{ margin: 0 }}>买热搜</Title>
         <Space>
           <Select
             allowClear
             placeholder="按国家筛选"
-            style={{ width: 200 }}
+            style={{ width: isMobile ? 160 : 200 }}
             value={filterCountry}
             onChange={setFilterCountry}
             options={countries.map(c => ({
@@ -182,7 +184,7 @@ export function HotKeywordsPage() {
           columns={columns}
           pagination={false}
           size="small"
-          scroll={{ x: 800 }}
+          scroll={{ x: isMobile ? 'max-content' : 800 }}
         />
       </Card>
 

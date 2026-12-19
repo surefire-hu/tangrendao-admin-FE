@@ -7,6 +7,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import type { AdminNewsArticle } from '../../types'
 import dayjs from 'dayjs'
 
@@ -15,6 +16,7 @@ const { Title, Text } = Typography
 const PAGE_SIZE = 20
 
 export function NewsListPage() {
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [items, setItems] = useState<AdminNewsArticle[]>([])
   const [total, setTotal] = useState(0)
@@ -68,6 +70,7 @@ export function NewsListPage() {
       title: '封面',
       dataIndex: 'cover_image',
       width: 90,
+      responsive: ['sm'],
       render: (src: string) => src ? (
         <Image src={src} width={70} height={50}
                style={{ objectFit: 'cover', borderRadius: 4 }} preview={false} />
@@ -79,7 +82,7 @@ export function NewsListPage() {
       title: '标题',
       dataIndex: 'title',
       render: (t: string, r) => (
-        <div>
+        <div style={{ maxWidth: isMobile ? 200 : 420, whiteSpace: 'normal' }}>
           <div style={{ fontWeight: 500 }}>{t}</div>
           <Text type="secondary" style={{ fontSize: 11 }}>
             {r.summary?.slice(0, 60) || '—'}
@@ -91,6 +94,7 @@ export function NewsListPage() {
       title: '作者',
       dataIndex: 'author',
       width: 120,
+      responsive: ['md'],
       render: (a: AdminNewsArticle['author']) => (
         <Text style={{ fontSize: 12 }}>{a?.username ?? '—'}</Text>
       ),
@@ -99,12 +103,14 @@ export function NewsListPage() {
       title: '国家',
       dataIndex: 'country',
       width: 70,
+      responsive: ['md'],
       render: (c: string) => c || '全部',
     },
     {
       title: '原创',
       dataIndex: 'is_original',
       width: 60,
+      responsive: ['md'],
       render: (b: boolean) => b ? <Tag color="blue">原创</Tag> : <Tag>转载</Tag>,
     },
     {
@@ -117,6 +123,7 @@ export function NewsListPage() {
       title: '阅读',
       dataIndex: 'view_count',
       width: 70,
+      responsive: ['sm'],
       render: (v: number, record) => (
         <Tooltip title={`真实 ${v - (record.boosted_view_count ?? 0)} · 虚拟(boost) ${record.boosted_view_count ?? 0}`}>
           <Space size={4}><EyeOutlined /><Text style={{ fontSize: 12 }}>{v}</Text></Space>
@@ -127,15 +134,16 @@ export function NewsListPage() {
       title: '发布时间',
       dataIndex: 'published_at',
       width: 140,
+      responsive: ['md'],
       render: (t: string | null) => t ? dayjs(t).format('YYYY-MM-DD HH:mm') : '—',
     },
     {
       title: '操作',
       width: 200,
       render: (_, r) => (
-        <Space>
+        <Space size={isMobile ? 4 : 8}>
           <Button size="small" icon={<EditOutlined />}
-                  onClick={() => navigate(`/news/${r.id}/edit`)}>编辑</Button>
+                  onClick={() => navigate(`/news/${r.id}/edit`)}>{isMobile ? null : '编辑'}</Button>
           <Button size="small" type={r.is_published ? 'default' : 'primary'}
                   onClick={() => togglePublish(r)}>
             {r.is_published ? '下架' : '发布'}
@@ -151,13 +159,13 @@ export function NewsListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div className="admin-page-toolbar">
         <Title level={4} style={{ margin: 0 }}>新闻管理</Title>
         <Space>
           <Input.Search
             allowClear
             placeholder="搜索标题"
-            style={{ width: 220 }}
+            style={{ width: isMobile ? '100%' : 220 }}
             onSearch={(v) => { setSearch(v); setPage(1) }}
           />
           <Select
@@ -181,6 +189,7 @@ export function NewsListPage() {
           loading={loading}
           dataSource={items}
           columns={columns}
+          scroll={{ x: 'max-content' }}
           pagination={{
             current: page,
             pageSize: PAGE_SIZE,

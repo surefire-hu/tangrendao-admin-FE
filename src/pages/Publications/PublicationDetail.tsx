@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons'
 import { useParams, useNavigate } from 'react-router-dom'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import type {
   PublicationStats, PublicationType, PublicationDetails,
 } from '../../types'
@@ -463,6 +464,7 @@ function ClassificationEditor({ type, pubId, initial, onSaved }: ClassificationP
 
 
 export function PublicationDetailPage() {
+  const isMobile = useIsMobile()
   const { type, id } = useParams<{ type: string; id: string }>()
   const navigate = useNavigate()
   const { token } = theme.useToken()
@@ -515,11 +517,11 @@ export function PublicationDetailPage() {
             <img
               src={stats.cover_image}
               alt=""
-              style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
+              style={{ width: isMobile ? 88 : 120, height: isMobile ? 88 : 120, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
             />
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <Space>
+            <Space wrap size={[4, 4]}>
               <Tag color="blue">{typeLabels[stats.type] ?? stats.type}</Tag>
               <Tag color={statusColors[stats.status]}>{stats.status}</Tag>
             </Space>
@@ -597,7 +599,7 @@ export function PublicationDetailPage() {
               key: 'daily',
               label: '近30天趋势',
               children: (
-                <Row gutter={16}>
+                <Row gutter={[16, 16]}>
                   <Col xs={24} md={12}>
                     <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>
                       每日浏览量
@@ -627,7 +629,7 @@ export function PublicationDetailPage() {
               key: 'monthly',
               label: '近12个月趋势',
               children: (
-                <Row gutter={16}>
+                <Row gutter={[16, 16]}>
                   <Col xs={24} md={12}>
                     <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 6 }}>
                       每月浏览量

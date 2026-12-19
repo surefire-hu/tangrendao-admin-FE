@@ -9,6 +9,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import type { ColumnsType } from 'antd/es/table'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import { runAll } from '../../utils/runAll'
 import { RejectReasonModal } from '../../components/RejectReasonModal'
 import type { ClassifiedItem, JobPost, JobSeek, PublicationType } from '../../types'
@@ -65,6 +66,7 @@ export function PublicationList({ type }: { type: PublicationType; items: AnyIte
 function _unused() { return <PublicationList type="market" items={[]} total={0} loading={false} page={1} onPageChange={() => {}} onApprove={() => {}} onReject={() => {}} onView={() => {}} /> }
 
 export function PublicationListPage({ type }: Props) {
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { token } = theme.useToken()
   const [activeTab, setActiveTab] = useState<PublicationType>(type)
@@ -225,6 +227,7 @@ export function PublicationListPage({ type }: Props) {
       title: '封面',
       key: 'cover',
       width: 64,
+      responsive: ['sm'],
       render: (_, item) => {
         const src = getCover(item)
         return src ? (
@@ -246,7 +249,7 @@ export function PublicationListPage({ type }: Props) {
       render: (_, item) => {
         const a = authors[String(item.id)]
         return (
-          <div>
+          <div style={{ maxWidth: isMobile ? 190 : 480, whiteSpace: 'normal' }}>
             <Text
               strong
               style={{ cursor: 'pointer', color: token.colorPrimary }}
@@ -303,18 +306,21 @@ export function PublicationListPage({ type }: Props) {
       title: '国家',
       dataIndex: 'country',
       width: 70,
+      responsive: ['md'],
       render: (c: string) => <Text type="secondary">{c}</Text>,
     },
     {
       title: '城市',
       dataIndex: 'city',
       width: 120,
+      responsive: ['md'],
       render: (c: string) => <Text type="secondary">{c || '—'}</Text>,
     },
     {
       title: '曝光量',
       key: 'impression_count',
       width: 90,
+      responsive: ['md'],
       render: (_: unknown, item: AnyItem) => {
         const v = (item as { impression_count?: number }).impression_count ?? 0
         return <Text style={{ fontSize: 12 }}>{v.toLocaleString()}</Text>
@@ -324,6 +330,7 @@ export function PublicationListPage({ type }: Props) {
       title: '发布时间',
       dataIndex: 'created_at',
       width: 120,
+      responsive: ['sm'],
       render: (d: string) => (
         <Tooltip title={dayjs(d).format('YYYY-MM-DD HH:mm')}>
           <Text type="secondary" style={{ fontSize: 12 }}>{dayjs(d).fromNow()}</Text>
@@ -398,19 +405,19 @@ export function PublicationListPage({ type }: Props) {
 
   const tableContent = (
     <Card>
-      <Space style={{ marginBottom: 16 }} wrap>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16, alignItems: 'center' }}>
         <Input
           placeholder="搜索标题..."
           prefix={<SearchOutlined />}
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-          style={{ width: 260 }}
+          style={{ width: isMobile ? '100%' : 260 }}
           allowClear
         />
         <Select
           placeholder="状态"
           allowClear
-          style={{ width: 140 }}
+          style={{ width: isMobile ? 'calc(50% - 4px)' : 140 }}
           value={status}
           onChange={(v) => { setStatus(v); setPage(1) }}
           options={[
@@ -432,7 +439,7 @@ export function PublicationListPage({ type }: Props) {
             {approvingAll ? `正在通过 ${approveProgress}` : `通过本页 (${pendingOnPage.length})`}
           </Button>
         </Popconfirm>
-      </Space>
+      </div>
 
       <Table
         columns={columns}
@@ -440,6 +447,7 @@ export function PublicationListPage({ type }: Props) {
         rowKey="id"
         loading={loading}
         size="small"
+        scroll={{ x: 'max-content' }}
         pagination={{
           current: page,
           pageSize: PAGE_SIZE,

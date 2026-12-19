@@ -105,29 +105,34 @@ export function AdListPage() {
       title: '国家',
       dataIndex: 'country',
       width: 70,
+      responsive: ['md'],
     },
     {
       title: '优先级',
       dataIndex: 'priority',
       width: 80,
+      responsive: ['md'],
       sorter: true,
     },
     {
       title: '展示概率',
       dataIndex: 'display_probability',
       width: 80,
+      responsive: ['md'],
       render: (v: number) => `${v}%`,
     },
     {
       title: '曝光量',
       dataIndex: 'impressions',
       width: 100,
+      responsive: ['md'],
       render: (v: number) => v.toLocaleString(),
     },
     {
       title: '点击量',
       dataIndex: 'clicks',
       width: 80,
+      responsive: ['md'],
       render: (v: number) => v.toLocaleString(),
     },
     {
@@ -196,7 +201,7 @@ export function AdListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <Title level={4} style={{ margin: 0 }}>广告管理</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/advertisements/create')}>
           新建横幅

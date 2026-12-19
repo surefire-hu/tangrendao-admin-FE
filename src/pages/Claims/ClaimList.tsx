@@ -7,6 +7,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { ShopOutlined, UserOutlined, PhoneOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { adminApi } from '../../api/admin'
+import { useIsMobile } from '../../hooks/useIsMobile'
 import type { ListingClaim, ListingClaimStatus, Listing, AdminUser } from '../../types'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -32,6 +33,7 @@ const statusLabels: Record<ListingClaimStatus, string> = {
 const PAGE_SIZE = 20
 
 export function ClaimListPage() {
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { token } = theme.useToken()
   const [items, setItems] = useState<ListingClaim[]>([])
@@ -231,6 +233,7 @@ export function ClaimListPage() {
       dataIndex: 'note',
       key: 'note',
       ellipsis: true,
+      responsive: ['md'],
       render: (v: string) => v
         ? <Tooltip title={v}><span>{v}</span></Tooltip>
         : <Text type="secondary">—</Text>,
@@ -251,6 +254,7 @@ export function ClaimListPage() {
       dataIndex: 'created_at',
       key: 'created_at',
       width: 140,
+      responsive: ['sm'],
       render: (v: string) => (
         <Tooltip title={dayjs(v).format('YYYY-MM-DD HH:mm')}>
           <Text>{dayjs(v).fromNow()}</Text>
@@ -261,7 +265,7 @@ export function ClaimListPage() {
       title: '操作',
       key: 'actions',
       width: 180,
-      fixed: 'right',
+      fixed: isMobile ? undefined : 'right',
       render: (_, row) => {
         if (row.status !== 'pending') {
           return <Text type="secondary">已处理</Text>
@@ -286,7 +290,7 @@ export function ClaimListPage() {
 
   return (
     <Card>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div className="admin-page-toolbar">
         <Title level={4} style={{ margin: 0 }}>商家认领</Title>
         <Space>
           <Select
@@ -311,7 +315,7 @@ export function ClaimListPage() {
         columns={columns}
         dataSource={items}
         loading={loading}
-        scroll={{ x: 1100 }}
+        scroll={{ x: isMobile ? 'max-content' : 1100 }}
         pagination={{
           current: page,
           pageSize: PAGE_SIZE,

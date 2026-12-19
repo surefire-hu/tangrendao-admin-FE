@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { Button } from 'antd'
+import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 
 // Minimal HTML5 drag-and-drop sortable list. Renders each row through
 // `children(item, dragHandleProps)` so the parent owns the visual layout —
@@ -6,6 +8,9 @@ import { useRef, useState } from 'react'
 //
 // On drop, calls `onReorder(newIds)` with the full ID list in the new order.
 // Caller is responsible for persisting (e.g. PATCH each row's display_order).
+//
+// HTML5 drag-and-drop doesn't fire from touch on phones, so on touch devices
+// (coarse pointer) each row gets ↑ / ↓ buttons instead that move it by one.
 
 export interface SortableListProps<T extends { id: number }> {
   items: T[]
@@ -23,6 +28,21 @@ export function SortableList<T extends { id: number }>({
   const [draggingId, setDraggingId] = useState<number | null>(null)
   const [overId, setOverId] = useState<number | null>(null)
   const dragSource = useRef<number | null>(null)
+  const isTouch = useMemo(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches,
+    [],
+  )
+
+  function move(id: number, delta: -1 | 1) {
+    if (disabled) return
+    const ids = items.map(i => i.id)
+    const from = ids.indexOf(id)
+    const to = from + delta
+    if (from === -1 || to < 0 || to >= ids.length) return
+    ids.splice(from, 1)
+    ids.splice(to, 0, id)
+    onReorder(ids)
+  }
 
   function handleDragStart(e: React.DragEvent, id: number) {
     if (disabled) return
@@ -65,7 +85,26 @@ export function SortableList<T extends { id: number }>({
 
   return (
     <div>
-      {items.map(item => {
+      {items.map((item, index) => {
+        if (isTouch) {
+          return (
+            <div key={item.id} className={rowClassName} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>{children(item, false)}</div>
+              <Button
+                icon={<ArrowUpOutlined />}
+                aria-label="上移"
+                disabled={disabled || index === 0}
+                onClick={() => move(item.id, -1)}
+              />
+              <Button
+                icon={<ArrowDownOutlined />}
+                aria-label="下移"
+                disabled={disabled || index === items.length - 1}
+                onClick={() => move(item.id, 1)}
+              />
+            </div>
+          )
+        }
         const isDragging = draggingId === item.id
         const isOver = overId === item.id && draggingId !== item.id
         return (

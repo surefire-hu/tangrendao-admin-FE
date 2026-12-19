@@ -7,6 +7,7 @@ import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import { adminApi } from '../../api/admin'
 import type { XindongCircle, XindongCircleInput } from '../../types'
 import { CircleCoverPicker } from './CircleCoverPicker'
+import type { Breakpoint } from 'antd/es/_util/responsiveObserver'
 
 const { Title } = Typography
 
@@ -103,6 +104,7 @@ export function CircleListPage() {
       title: '图标',
       dataIndex: 'icon',
       width: 64,
+      responsive: ['md'] as Breakpoint[],
       render: (icon: string) => (
         <div style={{
           width: 44, height: 44, borderRadius: 12, background: '#F3DEDA',
@@ -113,7 +115,7 @@ export function CircleListPage() {
     {
       title: '名称 / 描述',
       render: (_: unknown, r: XindongCircle) => (
-        <Space direction="vertical" size={2}>
+        <Space direction="vertical" size={2} style={{ maxWidth: 'max(180px, 50vw)' }}>
           <span style={{ fontWeight: 600 }}>{r.name}</span>
           {r.description && <span style={{ fontSize: 12, color: '#888' }}>{r.description}</span>}
         </Space>
@@ -123,6 +125,7 @@ export function CircleListPage() {
       title: '成员数',
       dataIndex: 'member_count',
       width: 90,
+      responsive: ['md'] as Breakpoint[],
       sorter: (a: XindongCircle, b: XindongCircle) => b.member_count - a.member_count,
     },
     {
@@ -159,12 +162,12 @@ export function CircleListPage() {
 
   return (
     <div>
-      <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
+      <div className="admin-page-toolbar">
         <Title level={4} style={{ margin: 0 }}>圈子管理</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           新建圈子
         </Button>
-      </Space>
+      </div>
 
       <Table
         rowKey="id"
@@ -195,7 +198,7 @@ export function CircleListPage() {
             <i className={icon} />
           </div>
           <Input
-            value={icon} onChange={e => setIcon(e.target.value)} style={{ width: 220 }}
+            value={icon} onChange={e => setIcon(e.target.value)} style={{ width: 220, maxWidth: '100%' }}
             placeholder="Font Awesome class，如 fa-solid fa-heart"
           />
           <Space wrap size={8}>

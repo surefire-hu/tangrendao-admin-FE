@@ -111,9 +111,9 @@ export function CircleRequestListPage() {
     { title: '圈子名称', dataIndex: 'requested_name' },
     {
       title: '描述', dataIndex: 'requested_description',
-      render: (d: string) => <Paragraph style={{ marginBottom: 0, maxWidth: 320 }} ellipsis={{ rows: 2 }}>{d || '—'}</Paragraph>,
+      render: (d: string) => <Paragraph style={{ marginBottom: 0, maxWidth: 'min(320px, 55vw)' }} ellipsis={{ rows: 2 }}>{d || '—'}</Paragraph>,
     },
-    { title: '提交时间', dataIndex: 'created_at', width: 140, render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm') },
+    { title: '提交时间', dataIndex: 'created_at', width: 140, responsive: ['md'], render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm') },
     { title: '状态', dataIndex: 'status', width: 90, render: (s: XindongCircleRequestStatus) => <Tag color={statusColors[s]}>{statusLabels[s]}</Tag> },
     {
       title: '操作', width: 160,
@@ -130,7 +130,7 @@ export function CircleRequestListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Title level={4} style={{ margin: 0 }}>圈子创建申请</Title>
         <Space>
           <Select

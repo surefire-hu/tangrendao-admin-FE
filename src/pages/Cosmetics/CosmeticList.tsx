@@ -95,8 +95,8 @@ export function CosmeticListPage() {
         return <Text>{item.price} {unit}{rental ? ` / ${item.rent_days ?? '?'} 天` : ''}</Text>
       },
     },
-    { title: '拥有人数', dataIndex: 'owner_count', width: 90 },
-    { title: '排序', dataIndex: 'sort_order', width: 70 },
+    { title: '拥有人数', dataIndex: 'owner_count', width: 90, responsive: ['md'] },
+    { title: '排序', dataIndex: 'sort_order', width: 70, responsive: ['md'] },
     {
       title: '上架',
       dataIndex: 'is_active',
@@ -124,7 +124,7 @@ export function CosmeticListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <Title level={4} style={{ margin: 0 }}>头像框</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/cosmetics/create')}>
           新建装扮

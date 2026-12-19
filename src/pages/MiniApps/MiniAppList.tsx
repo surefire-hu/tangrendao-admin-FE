@@ -13,6 +13,7 @@ import { adminApi } from '../../api/admin'
 import { geographyApi, type AdminCountry } from '../../api/geography'
 import { SortableList } from '../../components/SortableList'
 import type { MiniApp, MiniAppInput } from '../../types'
+import type { Breakpoint } from 'antd/es/_util/responsiveObserver'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -133,12 +134,12 @@ export function MiniAppListPage() {
   }
 
   const columns = [
-    { title: '#', width: 44, render: (_: unknown, __: MiniApp, i: number) => <Text type="secondary">{i + 1}</Text> },
+    { title: '#', width: 44, responsive: ['md'] as Breakpoint[], render: (_: unknown, __: MiniApp, i: number) => <Text type="secondary">{i + 1}</Text> },
     { title: '图标', width: 64, render: (_: unknown, a: MiniApp) => <Icon a={a} /> },
     {
       title: '名称',
       render: (_: unknown, a: MiniApp) => (
-        <Space direction="vertical" size={2}>
+        <Space direction="vertical" size={2} style={{ maxWidth: 'max(200px, 50vw)' }}>
           <span style={{ fontWeight: 600 }}>
             {a.name}{' '}
             {a.kind === 'builtin' ? <Tag>内置工具</Tag> : <Text type="secondary" style={{ fontSize: 12 }}>/{a.slug}</Text>}
@@ -151,6 +152,7 @@ export function MiniAppListPage() {
     {
       title: '内容',
       width: 220,
+      responsive: ['md'] as Breakpoint[],
       render: (_: unknown, a: MiniApp) => a.kind === 'builtin' ? <Text type="secondary">App 内置功能</Text> : a.entry_url ? (
         <Space direction="vertical" size={2}>
           <Tag color={a.source === 'bundle' ? 'purple' : 'blue'}>{a.source === 'bundle' ? `网页包 · ${a.bundle_version}` : '外部网址'}</Tag>
@@ -161,6 +163,7 @@ export function MiniAppListPage() {
     {
       title: '国家',
       width: 90,
+      responsive: ['md'] as Breakpoint[],
       render: (_: unknown, a: MiniApp) => a.countries.length ? a.countries.join(', ') : '全部',
     },
     {
@@ -197,18 +200,18 @@ export function MiniAppListPage() {
 
   return (
     <div>
-      <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 12 }}>
+      <div className="admin-page-toolbar" style={{ marginBottom: 12 }}>
         <Title level={4} style={{ margin: 0 }}>便民工具 · 小程序</Title>
         <Space>
           <Button icon={<OrderedListOutlined />} onClick={() => setSorting(true)}>调整顺序</Button>
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建小程序</Button>
         </Space>
-      </Space>
+      </div>
 
       <Table rowKey="id" loading={loading} dataSource={items} columns={columns} pagination={false} />
 
       <Modal open={sorting} title="调整便民工具顺序" footer={null} onCancel={() => setSorting(false)} width={460}>
-        <Paragraph type="secondary">拖动调整顺序，App 里「便民工具」按这个顺序显示（每页 6 个）。松手后自动保存。</Paragraph>
+        <Paragraph type="secondary">拖动（手机上用 ↑ ↓）调整顺序，App 里「便民工具」按这个顺序显示（每页 6 个）。松手后自动保存。</Paragraph>
         <SortableList items={items} onReorder={reorder} disabled={reordering}>
           {(a, dragging) => (
             <div style={{
@@ -249,7 +252,7 @@ export function MiniAppListPage() {
               <Upload accept="image/*" maxCount={1} beforeUpload={f => { setIconFile(f); return false }} onRemove={() => setIconFile(null)}>
                 <Button icon={<UploadOutlined />}>上传图标图片</Button>
               </Upload>
-              <Form.Item name="icon_fa" noStyle><Input style={{ width: 200 }} placeholder="或 Font Awesome：fa-solid fa-car" /></Form.Item>
+              <Form.Item name="icon_fa" noStyle><Input style={{ width: 200, maxWidth: '100%' }} placeholder="或 Font Awesome：fa-solid fa-car" /></Form.Item>
             </Space>
           </Form.Item>
 
@@ -283,7 +286,7 @@ export function MiniAppListPage() {
                 mode="multiple"
                 allowClear
                 placeholder="留空 = 全部国家"
-                style={{ minWidth: 260 }}
+                style={{ minWidth: 'min(260px, 75vw)' }}
                 optionFilterProp="label"
                 options={[
                   ...countryList.map(c => ({

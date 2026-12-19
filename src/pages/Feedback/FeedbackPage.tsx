@@ -5,6 +5,7 @@ import {
 import { CheckCircleOutlined, EyeOutlined, SendOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '../../api/client'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const { Text, Paragraph } = Typography
 
@@ -59,6 +60,7 @@ const STATUS_OPTIONS = [
 ]
 
 export function FeedbackPage() {
+  const isMobile = useIsMobile()
   const [items, setItems]         = useState<Feedback[]>([])
   const [total, setTotal]         = useState(0)
   const [loading, setLoading]     = useState(false)
@@ -123,7 +125,7 @@ export function FeedbackPage() {
       title: '描述',
       dataIndex: 'description',
       render: (v: string) => (
-        <Text style={{ maxWidth: 300, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <Text style={{ maxWidth: isMobile ? 180 : 300, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {v}
         </Text>
       ),
@@ -134,6 +136,7 @@ export function FeedbackPage() {
       render: (v: string | null) =>
         v ? <Image src={v} width={48} height={48} style={{ objectFit: 'cover', borderRadius: 6 }} /> : '—',
       width: 70,
+      responsive: ['sm' as const],
     },
     {
       title: '状态',
@@ -151,6 +154,7 @@ export function FeedbackPage() {
       dataIndex: 'created_at',
       render: (v: string) => new Date(v).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' }),
       width: 130,
+      responsive: ['md' as const],
     },
     {
       title: '操作',
@@ -169,7 +173,7 @@ export function FeedbackPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+      <div className="admin-page-toolbar">
         <Text strong style={{ fontSize: 18 }}>问题反馈</Text>
         <Select
           value={statusFilter}
@@ -192,6 +196,7 @@ export function FeedbackPage() {
           showTotal: t => `共 ${t} 条`,
         }}
         size="small"
+        scroll={{ x: 'max-content' }}
         rowClassName={(r) => r.status === 'new' ? 'feedback-row-new' : ''}
       />
 

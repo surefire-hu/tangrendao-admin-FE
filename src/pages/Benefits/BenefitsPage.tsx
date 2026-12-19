@@ -9,7 +9,9 @@ import {
 } from 'antd'
 import { PlusOutlined, CheckOutlined, CloseOutlined, SaveOutlined, LinkOutlined, ReloadOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import type { ColumnsType } from 'antd/es/table'
 import { apiClient } from '../../api/client'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 const { Text, Paragraph } = Typography
 
@@ -72,6 +74,7 @@ function where(b: { level: Level; region: string; city: string }) {
 }
 
 export function BenefitsPage() {
+  const isMobile = useIsMobile()
   const [tab, setTab]             = useState<Status | 'sources'>('pending')
   const [items, setItems]         = useState<Benefit[]>([])
   const [total, setTotal]         = useState(0)
@@ -171,12 +174,12 @@ export function BenefitsPage() {
     }
   }
 
-  const columns = [
+  const columns: ColumnsType<Benefit> = [
     { title: '地区', render: (_: unknown, b: Benefit) => where(b), width: 90 },
     {
       title: '补贴',
       render: (_: unknown, b: Benefit) => (
-        <div>
+        <div style={{ minWidth: 160 }}>
           {b.for_business && <Tag color="purple">企业</Tag>}{b.gender === 'f' && <Tag color="magenta">女性</Tag>}{b.gender === 'm' && <Tag color="blue">男性</Tag>}<Text strong>{b.title}</Text>
           <div><Text type="secondary" style={{ fontSize: 12 }}>{b.original_title}</Text></div>
           {tab === 'rejected' && b.ai_note && <div><Text type="secondary" style={{ fontSize: 12 }}>{b.ai_note}</Text></div>}
@@ -196,12 +199,12 @@ export function BenefitsPage() {
         )
       },
     },
-    { title: '金额', dataIndex: 'amount', width: 180, render: (v: string) => v || '—' },
-    { title: '截止', dataIndex: 'deadline', width: 110, render: (v: string | null) => v || '—' },
-    { title: '来源', dataIndex: 'source_name', width: 150, render: (v: string) => v || '人工添加' },
+    { title: '金额', dataIndex: 'amount', width: 180, responsive: ['md'], render: (v: string) => v || '—' },
+    { title: '截止', dataIndex: 'deadline', width: 110, responsive: ['sm'], render: (v: string | null) => v || '—' },
+    { title: '来源', dataIndex: 'source_name', width: 150, responsive: ['md'], render: (v: string) => v || '人工添加' },
     tab === 'published'
-      ? { title: '已通知', dataIndex: 'notified', width: 80 }
-      : { title: '发现时间', dataIndex: 'created_at', width: 140, render: fmt },
+      ? { title: '已通知', dataIndex: 'notified', width: 80, responsive: ['md'] }
+      : { title: '发现时间', dataIndex: 'created_at', width: 140, render: fmt, responsive: ['md'] },
     {
       title: '',
       width: 80,
@@ -209,12 +212,32 @@ export function BenefitsPage() {
     },
   ]
 
+  const drawerActions = selected && (
+    <Space wrap>
+      <Button icon={<SaveOutlined />} loading={busy} onClick={async () => { if (await save()) message.success('已保存') }}>保存</Button>
+      {selected.status !== 'rejected' && (
+        <Button danger icon={<CloseOutlined />} loading={busy} onClick={reject}>不发布</Button>
+      )}
+      {selected.status !== 'published' && (
+        <Popconfirm
+          title="发布这项补贴？"
+          description={`发布后会通知约 ${selected.reach ?? 0} 位符合条件的用户，通知发出后无法撤回。`}
+          okText="发布"
+          cancelText="取消"
+          onConfirm={publish}
+        >
+          <Button type="primary" icon={<CheckOutlined />} loading={busy}>发布并通知</Button>
+        </Popconfirm>
+      )}
+    </Space>
+  )
+
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         <Text strong style={{ fontSize: 18 }}>补贴审核</Text>
-        <Space>
-          <Input.Search placeholder="搜索名称、城市、大区" allowClear onSearch={v => { setPage(1); setQ(v) }} style={{ width: 240 }} />
+        <Space style={isMobile ? { width: '100%' } : undefined}>
+          <Input.Search placeholder="搜索名称、城市、大区" allowClear onSearch={v => { setPage(1); setQ(v) }} style={{ width: isMobile ? 'calc(100vw - 150px)' : 240 }} />
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>手动添加</Button>
         </Space>
       </div>
@@ -240,6 +263,7 @@ export function BenefitsPage() {
           rowKey="id"
           loading={loading}
           size="small"
+          scroll={{ x: 'max-content' }}
           pagination={{ current: page, total, pageSize: 20, onChange: setPage, showTotal: t => `共 ${t} 条` }}
         />
       )}
@@ -247,30 +271,13 @@ export function BenefitsPage() {
       <Drawer
         open={!!selected}
         onClose={() => setSelected(null)}
-        width={Math.min(1200, window.innerWidth)}
-        title={selected ? <Space>{where(selected)}{selected.title}</Space> : ''}
-        extra={selected && (
-          <Space>
-            <Button icon={<SaveOutlined />} loading={busy} onClick={async () => { if (await save()) message.success('已保存') }}>保存</Button>
-            {selected.status !== 'rejected' && (
-              <Button danger icon={<CloseOutlined />} loading={busy} onClick={reject}>不发布</Button>
-            )}
-            {selected.status !== 'published' && (
-              <Popconfirm
-                title="发布这项补贴？"
-                description={`发布后会通知约 ${selected.reach ?? 0} 位符合条件的用户，通知发出后无法撤回。`}
-                okText="发布"
-                cancelText="取消"
-                onConfirm={publish}
-              >
-                <Button type="primary" icon={<CheckOutlined />} loading={busy}>发布并通知</Button>
-              </Popconfirm>
-            )}
-          </Space>
-        )}
+        width={isMobile ? '100%' : Math.min(1200, window.innerWidth)}
+        title={selected ? <Space wrap size={4}>{where(selected)}{selected.title}</Space> : ''}
+        extra={!isMobile && selected && drawerActions}
+        footer={isMobile && selected ? drawerActions : undefined}
       >
         {selected && (
-          <Row gutter={24}>
+          <Row gutter={[24, 16]}>
             <Col xs={24} lg={13}>
               {/* What to check before publishing (computed by the backend: old years, no amount,
                   no date, no residence-permit rule, the AI's doubts) — none: the card looks complete. */}
@@ -339,6 +346,7 @@ export function BenefitsPage() {
 }
 
 function AddModal({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: (b: Benefit) => void }) {
+  const isMobile = useIsMobile()
   const [form] = Form.useForm()
   const [busy, setBusy] = useState(false)
   const level = Form.useWatch('level', form)
@@ -359,7 +367,7 @@ function AddModal({ open, onClose, onAdded }: { open: boolean; onClose: () => vo
   }
 
   return (
-    <Modal open={open} onCancel={onClose} title="手动添加补贴" okText="AI 生成草稿" confirmLoading={busy} onOk={submit} width={640}>
+    <Modal open={open} onCancel={onClose} title="手动添加补贴" okText="AI 生成草稿" confirmLoading={busy} onOk={submit} width={isMobile ? '100%' : 640}>
       <Paragraph type="secondary">
         用于我们不能自动读取的网站（米兰、罗马、普拉托市政府、税务局等）：填写官方网址，或复制页面内容粘贴在下面。AI 写好草稿后在「待审核」里检查再发布。
       </Paragraph>
@@ -423,12 +431,13 @@ function SourcesTab() {
         loading={loading}
         size="small"
         pagination={false}
+        scroll={{ x: 'max-content' }}
         columns={[
           { title: '名称', dataIndex: 'name' },
           { title: '地区', render: (_: unknown, s: Source) => where(s), width: 100 },
-          { title: '类型', dataIndex: 'kind', width: 80 },
-          { title: '网址', dataIndex: 'url', ellipsis: true, render: (v: string) => <a href={v} target="_blank" rel="noreferrer">{v}</a> },
-          { title: '上次检查', dataIndex: 'checked_at', width: 140, render: fmt },
+          { title: '类型', dataIndex: 'kind', width: 80, responsive: ['md'] },
+          { title: '网址', dataIndex: 'url', ellipsis: true, responsive: ['md'], render: (v: string) => <a href={v} target="_blank" rel="noreferrer">{v}</a> },
+          { title: '上次检查', dataIndex: 'checked_at', width: 140, render: fmt, responsive: ['md'] },
           { title: '错误', dataIndex: 'error', width: 160, ellipsis: true, render: (v: string) => (v ? <Text type="danger">{v}</Text> : '—') },
           { title: '启用', dataIndex: 'is_active', width: 70, render: (v: boolean, s: Source) => <Switch size="small" checked={v} onChange={c => toggle(s, c)} /> },
         ]}

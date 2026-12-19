@@ -101,7 +101,7 @@ export function EventFormPage() {
           initialValues={{ is_active: true }}
         >
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="首页龙形图标" required={!isEdit}>
                 <Upload
                   listType="picture-card"
@@ -120,7 +120,7 @@ export function EventFormPage() {
                 </Text>
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item label="活动详情长图" required={!isEdit}>
                 <Upload
                   listType="picture-card"
@@ -163,12 +163,12 @@ export function EventFormPage() {
           </Form.Item>
 
           <Row gutter={16}>
-            <Col span={16}>
+            <Col xs={24} sm={16}>
               <Form.Item name="range" label="活动时间" rules={[{ required: true, message: '请选择活动起止时间' }]}>
                 <DatePicker.RangePicker showTime style={{ width: '100%' }} />
               </Form.Item>
             </Col>
-            <Col span={8}>
+            <Col xs={24} sm={8}>
               <Form.Item name="is_active" label="启用" valuePropName="checked">
                 <Switch />
               </Form.Item>
@@ -293,7 +293,7 @@ function PrizePool({ eventId }: { eventId: string }) {
         url ? <AntImage src={url} width={40} height={40} style={{ objectFit: 'contain', borderRadius: 4 }} />
           : <div style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f0f0f0', borderRadius: 4 }}><PictureOutlined /></div>,
     },
-    { title: '类型', dataIndex: 'kind', width: 100, render: (k: EventPrizeKind) => KIND_LABEL[k] },
+    { title: '类型', dataIndex: 'kind', width: 100, responsive: ['md'], render: (k: EventPrizeKind) => KIND_LABEL[k] },
     { title: '名称', dataIndex: 'name', width: 160 },
     {
       title: '数量/内容', key: 'content', width: 140,
@@ -307,8 +307,8 @@ function PrizePool({ eventId }: { eventId: string }) {
       title: '中奖概率', key: 'prob', width: 100,
       render: (_, p) => totalWeight > 0 ? `${((p.weight / totalWeight) * 100).toFixed(1)}%` : '—',
     },
-    { title: '库存', dataIndex: 'stock', width: 80, render: (s: number | null) => s === null ? '不限' : s },
-    { title: '已中奖', dataIndex: 'win_count', width: 80 },
+    { title: '库存', dataIndex: 'stock', width: 80, responsive: ['md'], render: (s: number | null) => s === null ? '不限' : s },
+    { title: '已中奖', dataIndex: 'win_count', width: 80, responsive: ['md'] },
     {
       title: '', key: 'actions', width: 80,
       render: (_, p) => (
@@ -369,12 +369,12 @@ function PrizePool({ eventId }: { eventId: string }) {
             </Form.Item>
 
             <Row gutter={16}>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item name="kind" label="奖品类型" rules={[{ required: true }]}>
                   <Select options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))} />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item name="name" label="名称" rules={[{ required: true, message: '请填写名称' }]}>
                   <Input placeholder="展示给用户的奖品名称" maxLength={80} />
                 </Form.Item>
@@ -402,7 +402,7 @@ function PrizePool({ eventId }: { eventId: string }) {
             )}
 
             <Row gutter={16}>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item
                   name="weight"
                   label="中奖概率"
@@ -412,12 +412,12 @@ function PrizePool({ eventId }: { eventId: string }) {
                   <InputNumber style={{ width: '100%' }} min={1} max={100} addonAfter="%" />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item name="stock" label="库存（留空为不限）">
                   <InputNumber style={{ width: '100%' }} min={0} />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item name="sort_order" label="排序">
                   <InputNumber style={{ width: '100%' }} min={0} />
                 </Form.Item>

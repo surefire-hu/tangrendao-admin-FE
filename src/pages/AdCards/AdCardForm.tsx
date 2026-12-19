@@ -298,8 +298,8 @@ export function AdCardFormPage() {
 
               {/* Product selector */}
               <Card size="small" title="关联产品（自动填充封面和城市）" style={{ marginBottom: 16 }}>
-                <Row gutter={8} style={{ marginBottom: 8 }}>
-                  <Col span={10}>
+                <Row gutter={[8, 8]} style={{ marginBottom: 8 }}>
+                  <Col xs={24} sm={10}>
                     <Select
                       style={{ width: '100%' }}
                       options={productTypes}
@@ -307,7 +307,7 @@ export function AdCardFormPage() {
                       onChange={v => { setProductType(v); setSelectedProduct(null) }}
                     />
                   </Col>
-                  <Col span={14}>
+                  <Col xs={24} sm={14}>
                     <ProductSelect
                       productType={productType}
                       country={country}
@@ -320,13 +320,13 @@ export function AdCardFormPage() {
                 {selectedProduct && (
                   <Alert type="success" message={`已选: ${selectedProduct.title}${selectedProduct.city ? ' · ' + selectedProduct.city : ''}`} />
                 )}
-                <Row gutter={8} style={{ marginTop: 8 }}>
-                  <Col span={12}>
+                <Row gutter={[8, 8]} style={{ marginTop: 8 }}>
+                  <Col xs={24} sm={12}>
                     <Form.Item name="linked_content_type" label="内容类型" style={{ marginBottom: 0 }}>
                       <Input placeholder="listing / housing / job_post…" disabled />
                     </Form.Item>
                   </Col>
-                  <Col span={12}>
+                  <Col xs={24} sm={12}>
                     <Form.Item name="linked_content_id" label="内容 ID" style={{ marginBottom: 0 }}>
                       <Input placeholder="UUID" disabled />
                     </Form.Item>
@@ -371,17 +371,17 @@ export function AdCardFormPage() {
               </Form.Item>
 
               <Row gutter={16}>
-                <Col span={12}>
+                <Col xs={24} sm={12}>
                   <Form.Item name="country" label="国家" rules={[{ required: true }]}>
                     <Select options={countries} />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={12} sm={6}>
                   <Form.Item name="priority" label="优先级">
                     <InputNumber style={{ width: '100%' }} min={0} />
                   </Form.Item>
                 </Col>
-                <Col span={6}>
+                <Col xs={12} sm={6}>
                   <Form.Item name="is_active" label="启用" valuePropName="checked">
                     <Switch />
                   </Form.Item>

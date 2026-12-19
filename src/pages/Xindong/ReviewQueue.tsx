@@ -87,7 +87,7 @@ function PhotoReviewTab() {
         ? <Tag color="magenta">头像</Tag>
         : <Tag>{r.media_type === 'video' ? '视频' : '照片'}</Tag>,
     },
-    { title: '提交时间', dataIndex: 'created_at', width: 140, render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm') },
+    { title: '提交时间', dataIndex: 'created_at', width: 140, responsive: ['md'], render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm') },
     { title: '状态', dataIndex: 'status', width: 90, render: (s: XindongPhotoStatus) => <Tag color={photoStatusColors[s]}>{photoStatusLabels[s]}</Tag> },
     {
       title: '操作', width: 160,
@@ -97,7 +97,7 @@ function PhotoReviewTab() {
           <Button danger size="small" onClick={() => { setRejectTarget(r); setRejectReason('') }}>拒绝</Button>
         </Space>
       ) : (
-        <Text type="secondary" style={{ fontSize: 12 }}>{r.rejection_reason || '—'}</Text>
+        <Text type="secondary" style={{ fontSize: 12, display: 'inline-block', maxWidth: 'max(160px, 30vw)' }}>{r.rejection_reason || '—'}</Text>
       ),
     },
   ]
@@ -173,8 +173,8 @@ function ReportsTab() {
   const columns: ColumnsType<XindongReport> = [
     { title: '举报人', dataIndex: 'reporter_username', width: 140, render: (v: string | null) => v || '—' },
     { title: '原因', dataIndex: 'reason_display', width: 140, render: (v: string) => <Tag color="red">{v}</Tag> },
-    { title: '详情', dataIndex: 'detail', render: (d: string) => d || '—' },
-    { title: '提交时间', dataIndex: 'created_at', width: 140, render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm') },
+    { title: '详情', dataIndex: 'detail', render: (d: string) => <div style={{ maxWidth: 'max(200px, 50vw)' }}>{d || '—'}</div> },
+    { title: '提交时间', dataIndex: 'created_at', width: 140, responsive: ['md'], render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm') },
     { title: '状态', dataIndex: 'resolved', width: 90, render: (r: boolean) => <Tag color={r ? 'green' : 'orange'}>{r ? '已处理' : '待处理'}</Tag> },
     {
       title: '操作', width: 100,

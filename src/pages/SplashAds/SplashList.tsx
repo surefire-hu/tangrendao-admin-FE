@@ -96,12 +96,12 @@ export function SplashListPage() {
           </div>
         ),
     },
-    { title: '按钮文字', dataIndex: 'cta_label', width: 110, render: (v: string) => <Text>{v || '—'}</Text> },
-    { title: '国家', dataIndex: 'country', width: 70 },
-    { title: '优先级', dataIndex: 'priority', width: 80, sorter: true },
-    { title: '展示概率', dataIndex: 'display_probability', width: 80, render: (v: number) => `${v}%` },
-    { title: '曝光量', dataIndex: 'impressions', width: 90, render: (v: number) => v.toLocaleString() },
-    { title: '点击量', dataIndex: 'clicks', width: 80, render: (v: number) => v.toLocaleString() },
+    { title: '按钮文字', dataIndex: 'cta_label', width: 110, responsive: ['md'], render: (v: string) => <Text>{v || '—'}</Text> },
+    { title: '国家', dataIndex: 'country', width: 70, responsive: ['md'] },
+    { title: '优先级', dataIndex: 'priority', width: 80, sorter: true, responsive: ['md'] },
+    { title: '展示概率', dataIndex: 'display_probability', width: 80, responsive: ['md'], render: (v: number) => `${v}%` },
+    { title: '曝光量', dataIndex: 'impressions', width: 90, responsive: ['md'], render: (v: number) => v.toLocaleString() },
+    { title: '点击量', dataIndex: 'clicks', width: 80, responsive: ['md'], render: (v: number) => v.toLocaleString() },
     {
       title: '点击率',
       key: 'ctr',
@@ -148,7 +148,7 @@ export function SplashListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <Title level={4} style={{ margin: 0 }}>开屏广告</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/splash/create')}>
           新建开屏广告

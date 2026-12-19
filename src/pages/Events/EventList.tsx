@@ -75,12 +75,14 @@ export function EventListPage() {
       title: '关联商户',
       dataIndex: 'listing_name',
       width: 160,
+      responsive: ['md'],
       render: (name: string | null) => name || <Text type="secondary">未关联</Text>,
     },
     {
       title: '时间',
       key: 'time',
       width: 260,
+      responsive: ['md'],
       render: (_, item) => (
         <Text style={{ fontSize: 12 }}>
           {item.start_at ? new Date(item.start_at).toLocaleString() : '—'}
@@ -99,7 +101,7 @@ export function EventListPage() {
           ? <Tag color="default">未开始/已结束</Tag>
           : <Tag color="red">已停用</Tag>,
     },
-    { title: '参与人数', dataIndex: 'participant_count', width: 90 },
+    { title: '参与人数', dataIndex: 'participant_count', width: 90, responsive: ['md'] },
     {
       title: '启用',
       dataIndex: 'is_active',
@@ -127,7 +129,7 @@ export function EventListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <Title level={4} style={{ margin: 0 }}>活动 / 抽奖</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/events/create')}>
           新建活动

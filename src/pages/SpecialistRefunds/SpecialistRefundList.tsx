@@ -105,18 +105,20 @@ export function SpecialistRefundListPage() {
     {
       title: '专家',
       width: 140,
+      responsive: ['md'],
       render: (_, r) => r.request.specialist?.full_name || r.request.specialist?.username || '—',
     },
     {
       title: '分类',
       width: 100,
+      responsive: ['md'],
       render: (_, r) => <Tag>{r.request.category.name_zh}</Tag>,
     },
     {
       title: '申请理由',
       dataIndex: 'reason',
       render: (msg: string) => (
-        <Paragraph style={{ marginBottom: 0, maxWidth: 300 }} ellipsis={{ rows: 3, expandable: true }}>
+        <Paragraph style={{ marginBottom: 0, maxWidth: 300, minWidth: 160 }} ellipsis={{ rows: 3, expandable: true }}>
           {msg}
         </Paragraph>
       ),
@@ -124,6 +126,7 @@ export function SpecialistRefundListPage() {
     {
       title: '评分',
       width: 90,
+      responsive: ['md'],
       render: (_, r) => r.request.rating ? `⭐ ${r.request.rating}` : '—',
     },
     {
@@ -139,6 +142,7 @@ export function SpecialistRefundListPage() {
     {
       title: '申请时间',
       dataIndex: 'created_at',
+      responsive: ['md'],
       width: 130,
       render: (t: string) => <Text style={{ fontSize: 12 }}>{dayjs(t).format('YYYY-MM-DD HH:mm')}</Text>,
     },
@@ -175,7 +179,7 @@ export function SpecialistRefundListPage() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         <Title level={4} style={{ margin: 0 }}>专家咨询退款申请</Title>
         <Space>
           <Select
@@ -199,6 +203,7 @@ export function SpecialistRefundListPage() {
           loading={loading}
           dataSource={items}
           columns={columns}
+          scroll={{ x: 'max-content' }}
           pagination={{
             current: page,
             pageSize: PAGE_SIZE,

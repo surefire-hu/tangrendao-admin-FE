@@ -160,12 +160,12 @@ export function SplashFormPage() {
           </Form.Item>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="country" label="国家" rules={[{ required: true }]}>
                 <Select options={countries} onChange={(v) => setCountry(v)} />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="cta_label" label="跳转按钮文字" rules={[{ required: true }]}>
                 <Input placeholder="查看详情" maxLength={20} />
               </Form.Item>
@@ -177,8 +177,8 @@ export function SplashFormPage() {
           </Form.Item>
 
           <Card size="small" title="关联产品（快速填充内容类型和 ID）" style={{ marginBottom: 16 }}>
-            <Row gutter={8} style={{ marginBottom: 8 }}>
-              <Col span={10}>
+            <Row gutter={[8, 8]} style={{ marginBottom: 8 }}>
+              <Col xs={24} sm={10}>
                 <Select
                   style={{ width: '100%' }}
                   options={productTypes}
@@ -186,7 +186,7 @@ export function SplashFormPage() {
                   onChange={(v) => { setProductType(v); setSelectedProduct(null) }}
                 />
               </Col>
-              <Col span={14}>
+              <Col xs={24} sm={14}>
                 <ProductSelect
                   productType={productType}
                   country={country}
@@ -212,12 +212,12 @@ export function SplashFormPage() {
           </Card>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="linked_content_type" label="关联内容类型">
                 <Select options={linkedTypes} disabled />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="linked_content_id" label="关联内容 ID">
                 <Input placeholder="内容的 UUID" disabled />
               </Form.Item>
@@ -225,17 +225,17 @@ export function SplashFormPage() {
           </Row>
 
           <Row gutter={16}>
-            <Col span={8}>
+            <Col xs={24} sm={8}>
               <Form.Item name="priority" label="优先级" rules={[{ required: true }]}>
                 <InputNumber style={{ width: '100%' }} min={0} />
               </Form.Item>
             </Col>
-            <Col span={8}>
+            <Col xs={24} sm={8}>
               <Form.Item name="display_probability" label="展示概率 %">
                 <InputNumber style={{ width: '100%' }} min={0} max={100} />
               </Form.Item>
             </Col>
-            <Col span={8}>
+            <Col xs={24} sm={8}>
               <Form.Item name="is_active" label="启用" valuePropName="checked">
                 <Switch />
               </Form.Item>
@@ -243,12 +243,12 @@ export function SplashFormPage() {
           </Row>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="start_date" label="开始日期">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} sm={12}>
               <Form.Item name="end_date" label="结束日期">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>

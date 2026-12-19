@@ -102,6 +102,7 @@ export function AdminLogPage() {
     },
     {
       title: '目标',
+      responsive: ['md'],
       render: (_: unknown, row) =>
         row.target_type
           ? `${row.target_type}${row.target_id ? ` #${row.target_id.slice(0, 8)}…` : ''}`
@@ -123,7 +124,7 @@ export function AdminLogPage() {
 
   return (
     <div>
-      <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
+      <Row justify="space-between" align="middle" gutter={[8, 8]} style={{ marginBottom: 16 }}>
         <Col>
           <Title level={4} style={{ margin: 0 }}>管理员操作日志</Title>
         </Col>
@@ -140,6 +141,7 @@ export function AdminLogPage() {
             allowClear
             placeholder="筛选操作类型"
             style={{ width: 180 }}
+            className="admin-full-mobile"
             onChange={v => setAction(v)}
             options={Object.entries(ACTION_LABELS).map(([value, label]) => ({ value, label }))}
           />
@@ -164,6 +166,8 @@ export function AdminLogPage() {
         columns={columns}
         dataSource={logs}
         loading={loading}
+        size="small"
+        scroll={{ x: 'max-content' }}
         pagination={{
           current: page,
           pageSize: 50,
