@@ -1,18 +1,18 @@
 // 数据中心 — 《增长与运营全链路数据清单》 dashboards (BE: /api/admin/data/*).
 // Real users only by default (no bots / crawler guests / staff); the
 // 「含机器人和测试号」 switch shows everyone.
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import {
-  Alert, Card, Col, Empty, Row, Segmented, Space, Spin, Statistic, Switch, Table, Tabs, Tag, Tooltip, Typography,
+  Alert, Card, Col, Row, Segmented, Space, Statistic, Switch, Table, Tabs, Tag, Tooltip, Typography,
 } from 'antd'
 import {
   Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis,
 } from 'recharts'
 import dayjs from 'dayjs'
-import { apiClient } from '../../api/client'
+import { Block, pct, useData } from './dataShared'
+import * as More from './DataCenterMoreTabs'
 
 const { Text } = Typography
-const pct = (v?: number | null) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(1)}%`)
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
 // Readable names for the tracker's page keys (route names / path templates).
@@ -33,28 +33,6 @@ const ACTION_LABELS: Record<string, string> = {
   login_method: '选择登录方式', login_success: '登录成功', '(无)': '（没有操作）',
 }
 const actionLabel = (a: string) => ACTION_LABELS[a] || a
-
-function useData<T>(path: string, params: Record<string, unknown>) {
-  const [data, setData] = useState<T | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const key = JSON.stringify(params)
-  const load = useCallback(async () => {
-    setLoading(true); setError('')
-    try { setData((await apiClient.get<T>(path, { params: JSON.parse(key) })).data) }
-    catch { setError('加载失败') }
-    finally { setLoading(false) }
-  }, [path, key])
-  useEffect(() => { void load() }, [load])
-  return { data, loading, error }
-}
-
-function Block({ loading, error, empty, children }: { loading: boolean; error: string; empty?: boolean; children: ReactNode }) {
-  if (loading) return <div style={{ padding: 40, textAlign: 'center' }}><Spin /></div>
-  if (error) return <Alert type="error" message={error} />
-  if (empty) return <Empty description="还没有数据（用户同意收集使用数据后才开始记录）" />
-  return <>{children}</>
-}
 
 // ── 概览 ─────────────────────────────────────────────────────────────────────
 interface Overview {
@@ -517,13 +495,22 @@ export function DataCenterPage() {
         items={[
           { key: 'overview', label: '概览', children: <OverviewTab days={days} include={include} /> },
           { key: 'retention', label: '留存', children: <RetentionTab /> },
+          { key: 'churn', label: '回访 / 流失预警', children: <More.ReturnChurnTab /> },
           { key: 'pages', label: '页面与退出', children: <PagesTab days={Math.min(days, 90)} include={include} /> },
+          { key: 'content', label: '内容（帖子）', children: <More.ContentTab days={days} /> },
           { key: 'video', label: '视频', children: <VideoTab days={days} include={include} /> },
           { key: 'search', label: '搜索词', children: <SearchTab days={days} include={include} /> },
           { key: 'ai', label: 'AI 对话', children: <AITab days={days} include={include} /> },
+          { key: 'meetings', label: '录音转写', children: <More.MeetingsTab days={days} include={include} /> },
+          { key: 'insights', label: '需求矿山', children: <More.InsightsTab /> },
           { key: 'users', label: '用户画像', children: <UsersTab /> },
+          { key: 'geo', label: '地域', children: <More.GeoTab days={days} /> },
+          { key: 'devices', label: '设备与性能', children: <More.DevicesTab days={days} include={include} /> },
           { key: 'push', label: '推送', children: <PushTab days={days} include={include} /> },
           { key: 'funnel', label: '登录漏斗 / 新手', children: <FunnelTab days={days} /> },
+          { key: 'support', label: '客服', children: <More.SupportTab days={days} /> },
+          { key: 'revenue', label: '商业转化', children: <More.RevenueTab /> },
+          { key: 'ab', label: 'A/B 测试', children: <More.ExperimentsTab /> },
         ]}
       />
     </div>
