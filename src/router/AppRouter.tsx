@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AdminLayout } from '../components/layout/AdminLayout'
 import { useAuthStore } from '../store/authStore'
 import { LoginPage } from '../pages/Login'
+import { DataCenterPage } from '../pages/Data/DataCenterPage'
 import { DashboardPage } from '../pages/Dashboard'
 import { UserListPage } from '../pages/Users/UserList'
 import { UserDetailPage } from '../pages/Users/UserDetail'
@@ -74,6 +75,7 @@ export function AppRouter() {
           }
         >
           <Route index element={<DashboardPage />} />
+          <Route path="data" element={<DataCenterPage />} />
           <Route path="users" element={<UserListPage />} />
           <Route path="users/:id" element={<UserDetailPage />} />
           <Route path="advertisements" element={<AdListPage />} />

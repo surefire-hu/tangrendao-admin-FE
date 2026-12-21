@@ -40,6 +40,7 @@ import {
   RocketOutlined,
   SearchOutlined,
   ShopOutlined,
+  LineChartOutlined,
 } from '@ant-design/icons'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
@@ -158,6 +159,7 @@ export function AdminLayout() {
 
   const nav: NavItem[] = [
     { key: '/', icon: <DashboardOutlined />, label: '控制台' },
+    { key: '/data', icon: <LineChartOutlined />, label: '数据中心' },
     {
       key: 'inbox', icon: <InboxOutlined />, label: '待处理',
       children: [
