@@ -528,3 +528,49 @@ export function ExperimentsTab() {
     </Block>
   )
 }
+
+// ── 使用时长 ─────────────────────────────────────────────────────────────────
+interface TimeData {
+  avg_daily_min: number; median_daily_min: number; avg_session_min: number; sessions_per_day: number
+  detail_dwell_sec: number | null; detail_visits: number; device_days: number
+  daily_buckets: { band: string; count: number }[]
+  sections: { section: string; minutes: number; share: number; devices: number; per_device_min: number }[]
+  series: { date: string; devices: number; avg_min: number; median_min: number }[]
+}
+export function TimeTab({ days, include }: { days: number; include: string }) {
+  const { data, loading, error } = useData<TimeData>('/admin/data/time/', { days: Math.min(days, 90), include })
+  return (
+    <Block loading={loading} error={error} empty={!data?.device_days}>
+      {data && (
+        <>
+          <Alert type="info" showIcon style={{ marginBottom: 12 }}
+            message="按「每台设备每天」计算：所有页面停留时间相加（单次停留最多算 30 分钟）。目标：3 个月 5–10 分钟，6 个月 15–25 分钟。" />
+          <Row gutter={[12, 12]}>
+            <Stat title="人均每天使用" value={`${data.avg_daily_min} 分钟`} hint={`一半的人每天少于 ${data.median_daily_min} 分钟（中位数）`} />
+            <Stat title="每次打开使用" value={`${data.avg_session_min} 分钟`} />
+            <Stat title="人均每天打开" value={`${data.sessions_per_day} 次`} />
+            <Stat title="详情页平均停留" value={data.detail_dwell_sec == null ? '—' : `${data.detail_dwell_sec} 秒`}
+              hint={`商家/招聘/房源/帖子详情，≥3 秒的访问（${data.detail_visits} 次）——方案里「31 秒」那个数字`} />
+          </Row>
+          <Card size="small" title="人均每天使用分钟" style={{ marginTop: 16 }}>
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart data={data.series.map(d => ({ ...d, date: dayjs(d.date).format('MM-DD') }))}>
+                <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="date" /><YAxis /><RTooltip />
+                <Bar dataKey="avg_min" name="平均分钟" fill="#1677ff" />
+                <Bar dataKey="median_min" name="中位数分钟" fill="#91caff" />
+              </BarChart>
+            </ResponsiveContainer>
+          </Card>
+          <Row gutter={[12, 12]} style={{ marginTop: 16 }}>
+            <MiniTable title="各板块使用时长" rowKey="section" rows={data.sections} md={14}
+              cols={[{ title: '板块', dataIndex: 'section' }, { title: '总分钟', dataIndex: 'minutes' },
+                { title: '占比', dataIndex: 'share', render: pct }, { title: '用过的设备', dataIndex: 'devices' },
+                { title: '每台设备分钟', dataIndex: 'per_device_min' }]} />
+            <MiniTable title="每天用了多久（人·天）" rowKey="band" rows={data.daily_buckets} md={10}
+              cols={[{ title: '时长', dataIndex: 'band' }, { title: '人·天', dataIndex: 'count' }]} />
+          </Row>
+        </>
+      )}
+    </Block>
+  )
+}

@@ -494,6 +494,7 @@ export function DataCenterPage() {
         destroyInactiveTabPane
         items={[
           { key: 'overview', label: '概览', children: <OverviewTab days={days} include={include} /> },
+          { key: 'time', label: '使用时长', children: <More.TimeTab days={days} include={include} /> },
           { key: 'retention', label: '留存', children: <RetentionTab /> },
           { key: 'churn', label: '回访 / 流失预警', children: <More.ReturnChurnTab /> },
           { key: 'pages', label: '页面与退出', children: <PagesTab days={Math.min(days, 90)} include={include} /> },
