@@ -26,7 +26,8 @@ import type {
   ForumPostStats,
   ForumKind,
   LeaderboardContentType,
-  LeaderboardItem,
+  LeaderboardResponse,
+  LeaderboardSort,
   AdminActivityLogList,
   BroadcastPayload,
   BroadcastResult,
@@ -420,10 +421,12 @@ export const adminApi = {
   // ── Content leaderboard ────────────────────────────────────────────────────
   getLeaderboard: (params: {
     content_type: LeaderboardContentType
+    days?: number
+    sort?: LeaderboardSort
     search?: string
     page?: number
     page_size?: number
-  }) => apiClient.get<{ count: number; results: LeaderboardItem[] }>('/admin/leaderboard/', { params }),
+  }) => apiClient.get<LeaderboardResponse>('/admin/leaderboard/', { params }),
 
   // ── Activity Log (solo superadmin) ────────────────────────────────────────
   getActivityLog: (params?: {

@@ -1043,21 +1043,37 @@ export interface EventPrizeCreate {
 export type LeaderboardContentType =
   | 'forum' | 'listing' | 'job_post' | 'job_seek' | 'housing' | 'market' | 'local_service' | 'news'
 
+export type LeaderboardSort = 'score' | 'viewers' | 'engagement' | 'contacts'
+export type LeaderboardSignal = 'viewers' | 'likes' | 'saves' | 'comments' | 'shares' | 'recommends' | 'contacts'
+
+/** One row of the truthful 内容排行榜: every number is distinct real people in the period. */
 export interface LeaderboardItem {
   id: string
   rank: number
   title: string
   score: number
   created_at: string
-  pub_type: string
-  status: string
-  cover_image?: string | null
-  paid_boost?: number
-  social_score?: number
-  social_boost?: number
-  recommendation_score?: number
-  view_count?: number
-  traffic_tier?: number
+  viewers: number
+  likes?: number
+  saves?: number
+  comments?: number
+  shares?: number
+  recommends?: number
+  contacts?: number
+  interacted: number
+  engagement_rate: number | null
+  promoted: boolean
+  source: '官方' | '机器人' | '用户'
+}
+
+export interface LeaderboardResponse {
+  count: number
+  results: LeaderboardItem[]
+  signals: LeaderboardSignal[]
+  weights: Partial<Record<LeaderboardSignal, number>>
+  totals: Partial<Record<LeaderboardSignal, number>>
+  live_items: number
+  min_viewers_for_rate: number
 }
 
 export interface ClientConfig {
