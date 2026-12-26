@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, type ReactNode } from 'react'
 import { Layout, Menu, Avatar, Dropdown, Typography, Space, theme, Badge, Switch, Tooltip, message, Drawer, Input } from 'antd'
 import type { MenuProps } from 'antd'
 import { supportApi } from '../../api/support'
-import { QuestionCircleOutlined } from '@ant-design/icons'
+import { QuestionCircleOutlined, StarOutlined } from '@ant-design/icons'
 import {
   DashboardOutlined,
   BranchesOutlined,
@@ -192,6 +192,7 @@ export function AdminLayout() {
         { key: '/forum/videos',       icon: <VideoCameraOutlined />,   label: '论坛视频' },
         { key: '/forum/hot-keywords', icon: <FireOutlined />,          label: '买热搜' },
         { key: '/leaderboard',        icon: <TrophyOutlined />,        label: '内容排行榜' },
+        { key: '/listing-ratings',    icon: <StarOutlined />,          label: '商家评价' },
         { key: '/news',               icon: <FileTextOutlined />,      label: '新闻管理' },
         { key: '/xungen',             icon: <BranchesOutlined />,      label: '寻根内容' },
       ],

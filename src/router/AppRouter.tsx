@@ -16,6 +16,7 @@ import { PublicationListPage } from '../pages/Publications/PublicationList'
 import { PublicationDetailPage } from '../pages/Publications/PublicationDetail'
 import { LeaderboardPage } from '../pages/Leaderboard/LeaderboardPage'
 import { HomeQuestionsPage } from '../pages/HomeQuestions/HomeQuestionsPage'
+import { ListingRatingsPage } from '../pages/ListingRatings/ListingRatingsPage'
 import { ForumListPage } from '../pages/Forum/ForumList'
 import { ForumDetailPage } from '../pages/Forum/ForumDetail'
 import { HotKeywordsPage } from '../pages/Forum/HotKeywordsPage'
@@ -100,6 +101,7 @@ export function AppRouter() {
           <Route path="forum/posts/:id" element={<ForumDetailPage />} />
           <Route path="leaderboard" element={<LeaderboardPage />} />
           <Route path="home-questions" element={<HomeQuestionsPage />} />
+          <Route path="listing-ratings" element={<ListingRatingsPage />} />
           <Route path="broadcast" element={<BroadcastPage />} />
           <Route path="currency" element={<CurrencyPage />} />
           <Route path="feedback" element={<FeedbackPage />} />
