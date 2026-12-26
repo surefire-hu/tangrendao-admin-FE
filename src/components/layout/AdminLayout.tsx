@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, type ReactNode } from 'react'
 import { Layout, Menu, Avatar, Dropdown, Typography, Space, theme, Badge, Switch, Tooltip, message, Drawer, Input } from 'antd'
 import type { MenuProps } from 'antd'
 import { supportApi } from '../../api/support'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import {
   DashboardOutlined,
   BranchesOutlined,
@@ -229,6 +230,7 @@ export function AdminLayout() {
         { key: '/navigation',              icon: <PartitionOutlined />, label: '服务导航' },
         { key: '/geography',               icon: <GlobalOutlined />,    label: '国家管理' },
         { key: '/settings/client-config',  icon: <SettingOutlined />,   label: '客户端配置' },
+        { key: '/home-questions',          icon: <QuestionCircleOutlined />, label: '首页问题' },
         ...(user?.is_superuser
           ? [{ key: '/admin-log', icon: <AuditOutlined />, label: '操作日志' }]
           : []),
