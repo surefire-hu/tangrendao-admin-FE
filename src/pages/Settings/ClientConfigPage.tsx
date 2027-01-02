@@ -56,6 +56,17 @@ export function ClientConfigPage() {
             </Form.Item>
           </Card>
 
+          <Card title="大众点评榜单" size="small" style={{ marginBottom: 20 }}>
+            <Form.Item
+              name="listing_rankings_enabled"
+              label="显示榜单"
+              valuePropName="checked"
+              extra="打开后，App 的餐厅/商家列表会出现金色「榜单」按钮（好评榜、热门榜）；关闭时按钮隐藏"
+            >
+              <Switch />
+            </Form.Item>
+          </Card>
+
           <Card title="App 更新提示" size="small">
             <Alert
               type="info"

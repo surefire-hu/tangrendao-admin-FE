@@ -1078,6 +1078,7 @@ export interface LeaderboardResponse {
 
 export interface ClientConfig {
   xindong_xinhao_enabled: boolean
+  listing_rankings_enabled: boolean
   latest_ios_version: string
   latest_android_version: string
   ios_app_store_url: string
